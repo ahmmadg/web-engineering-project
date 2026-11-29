@@ -1,232 +1,98 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>My Reviews — CineReview</title>
-    <!-- Member 1 Shared Design Tokens & Layout -->
+    <title>My Reviews</title>
+    <link rel="stylesheet" href="../../css/reset.css">
     <link rel="stylesheet" href="../../css/variables.css">
     <link rel="stylesheet" href="../../css/layout.css">
     <link rel="stylesheet" href="../../css/components.css">
-    <!-- Member 3 Review System Stylesheet -->
     <link rel="stylesheet" href="../../css/pages/reviews.css">
+    <link rel="stylesheet" href="../../css/pages/review-form.css">
+    <script type="module" src="../../js/route-guard.js?role=user"></script>
+    <script type="module" src="../../js/navbar.js"></script>
+    <script type="module" src="../../js/pages/my-reviews.js"></script>
 </head>
 <body>
-    <!-- Registered User Navbar -->
+
+    <aside class="navbar-eval-bar" aria-label="Phase 1 Navbar Review Strip">
+        <div class="navbar-eval-links">
+            <span style="color:#aaa;">Preview State:</span>
+            <a href="../../index.html" class="navbar-eval-btn">&#9675; 1. Guest View (Home)</a>
+            <span class="navbar-eval-btn is-active">&#9679; 2. User View (My Reviews)</span>
+            <a href="../admin/dashboard.html" class="navbar-eval-btn">&#9675; 3. Admin View (Dashboard)</a>
+        </div>
+    </aside>
+
     <header class="navbar">
         <a href="../../index.html" class="logo">
-            <span class="ticket-icon">🎟️</span> Movies REVIEW
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="M7 8v8"/>
+                <path d="M17 8v8"/>
+                <path d="M2 12h20"/>
+            </svg>
+            <span>CineReview</span>
         </a>
 
-        <!-- Quick Search Bar (Pure HTML Form - No JS) -->
         <form action="search-movies.html" method="get" class="search-bar">
             <input type="text" name="title" placeholder="Search Reviews, Movies, Directors.." autocomplete="off">
-            <button type="submit" class="search-btn" title="Search Movies" aria-label="Search">🔍</button>
+            <button type="submit" class="search-btn" title="Search Movies" aria-label="Search">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                </svg>
+            </button>
         </form>
 
         <nav class="nav-links">
             <a href="../../index.html">Home</a>
             <a href="movies-list.html">Browse Movies</a>
             <a href="search-movies.html">Search &amp; Filter</a>
-            <a href="my-reviews.html" class="active" aria-current="page">My Reviews</a>
+            <a href="my-reviews.html" class="active">My Reviews</a>
             <a href="submit-review.html" class="nav-btn-highlight">+ Write Review</a>
         </nav>
 
         <div class="user-nav-actions">
             <a href="my-reviews.html" class="user-profile-badge" title="View Profile">
-                <span class="avatar-icon">👤</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                    <circle cx="12" cy="7" r="4"></circle>
+                </svg>
                 <span>MovieBuff</span>
             </a>
             <a href="../auth/login.html" class="nav-logout-btn" title="Sign Out">Sign Out</a>
         </div>
     </header>
 
-    <!-- Main Content Area -->
     <main class="rv-container">
-        <!-- Breadcrumbs Navigation -->
         <nav class="breadcrumbs" aria-label="Breadcrumb">
             <a href="../../index.html">Home</a>
             <span class="separator">/</span>
             <span class="current">My Reviews</span>
         </nav>
 
-        <header class="rv-page-header">
-            <div>
-                <h1>My Reviews</h1>
-                <p>Track every critique you have submitted and see whether it has been approved, is still pending, or needs changes.</p>
-            </div>
-            <a href="submit-review.html" class="btn btn--primary">✍️ Write a New Review</a>
-        </header>
+        <div id="page-message" hidden role="status"></div>
 
-        <!-- Status Summary -->
-        <section class="rv-summary" aria-label="Review status summary">
-            <div class="rv-summary-item">
-                <span class="rv-summary-number">5</span>
-                <span class="rv-summary-label">Total Reviews</span>
-            </div>
-            <div class="rv-summary-item rv-summary-item--approved">
-                <span class="rv-summary-number">2</span>
-                <span class="rv-summary-label">Approved</span>
-            </div>
-            <div class="rv-summary-item rv-summary-item--pending">
-                <span class="rv-summary-number">2</span>
-                <span class="rv-summary-label">Pending</span>
-            </div>
-            <div class="rv-summary-item rv-summary-item--rejected">
-                <span class="rv-summary-number">1</span>
-                <span class="rv-summary-label">Rejected</span>
-            </div>
-        </section>
+        <section class="rv-summary" id="review-summary" aria-label="Review status summary"></section>
 
-        <!-- Review History (newest first) -->
-        <section class="rv-review-list" aria-label="My review history">
+        <section class="rv-review-list" id="review-list" aria-label="My review history"></section>
 
-                <!-- Review #5: Parasite (Pending) -->
-                <article class="rv-review-card rv-review-card--pending" id="review-5">
-                    <div class="rv-thumb rv-thumb--parasite" aria-hidden="true">Parasite</div>
-                    <div class="rv-review-main">
-                        <div class="rv-review-head">
-                            <div>
-                                <h2 class="rv-movie-title"><a href="movie-detail.html">Parasite</a></h2>
-                                <p class="rv-movie-meta">Thriller &bull; 2019 &bull; Directed by Bong Joon-ho</p>
-                            </div>
-                            <span class="badge badge--pending">Pending</span>
-                        </div>
-                        <div class="rv-rating-line">
-                            <span class="stars" role="img" aria-label="5 out of 5 stars"><span class="stars__filled">★★★★★</span></span>
-                            <span class="rating-value">5.0 / 5</span>
-                            <time datetime="2026-10-29">Submitted Oct 29, 2026</time>
-                        </div>
-                        <h3 class="rv-review-title">Sharp, biting and unpredictable</h3>
-                        <p class="rv-review-text">&ldquo;A sharp, biting social satire that switches genres effortlessly. Completely unpredictable.&rdquo;</p>
-                        <p class="rv-review-note">⏳ Waiting for an administrator to moderate this review.</p>
-                        <div class="rv-review-actions">
-                            <a href="movie-detail.html" class="btn btn--secondary btn--sm">View Movie</a>
-                            <a href="submit-review.html?movie_id=6" class="btn btn--secondary btn--sm">Edit Review</a>
-                        </div>
-                    </div>
-                </article>
-                <!-- Review #3: Pulp Fiction (Pending) -->
-                <article class="rv-review-card rv-review-card--pending" id="review-3">
-                    <div class="rv-thumb rv-thumb--pulp" aria-hidden="true">Pulp Fiction</div>
-                    <div class="rv-review-main">
-                        <div class="rv-review-head">
-                            <div>
-                                <h2 class="rv-movie-title"><a href="movie-detail.html">Pulp Fiction</a></h2>
-                                <p class="rv-movie-meta">Thriller &bull; 1994 &bull; Directed by Quentin Tarantino</p>
-                            </div>
-                            <span class="badge badge--pending">Pending</span>
-                        </div>
-                        <div class="rv-rating-line">
-                            <span class="stars" role="img" aria-label="5 out of 5 stars"><span class="stars__filled">★★★★★</span></span>
-                            <span class="rating-value">5.0 / 5</span>
-                            <time datetime="2026-10-26">Submitted Oct 26, 2026</time>
-                        </div>
-                        <h3 class="rv-review-title">Storytelling at its finest</h3>
-                        <p class="rv-review-text">&ldquo;Non-linear storytelling at its absolute finest. The dialogue crackles with personality.&rdquo;</p>
-                        <p class="rv-review-note">⏳ Waiting for an administrator to moderate this review.</p>
-                        <div class="rv-review-actions">
-                            <a href="movie-detail.html" class="btn btn--secondary btn--sm">View Movie</a>
-                            <a href="submit-review.html?movie_id=4" class="btn btn--secondary btn--sm">Edit Review</a>
-                        </div>
-                    </div>
-                </article>
-                <!-- Review #4: The Grand Budapest Hotel (Rejected) -->
-                <article class="rv-review-card rv-review-card--rejected" id="review-4">
-                    <div class="rv-thumb rv-thumb--budapest" aria-hidden="true">Grand Budapest</div>
-                    <div class="rv-review-main">
-                        <div class="rv-review-head">
-                            <div>
-                                <h2 class="rv-movie-title"><a href="movie-detail.html">The Grand Budapest Hotel</a></h2>
-                                <p class="rv-movie-meta">Comedy &bull; 2014 &bull; Directed by Wes Anderson</p>
-                            </div>
-                            <span class="badge badge--rejected">Rejected</span>
-                        </div>
-                        <div class="rv-rating-line">
-                            <span class="stars" role="img" aria-label="3 out of 5 stars"><span class="stars__filled">★★★</span>☆☆</span>
-                            <span class="rating-value">3.0 / 5</span>
-                            <time datetime="2026-10-21">Submitted Oct 21, 2026</time>
-                        </div>
-                        <h3 class="rv-review-title">Not really for me</h3>
-                        <p class="rv-review-text">&ldquo;It looks nice but I found it boring and a bit slow.&rdquo;</p>
-                        <div class="alert alert--danger" role="alert">
-                            <strong>Rejected by moderator</strong>
-                            Review does not meet critical criteria. Please expand with specific commentary on direction and narrative.
-                        </div>
-                        <div class="rv-review-actions">
-                            <a href="submit-review.html?movie_id=5" class="btn btn--primary btn--sm">Revise &amp; Resubmit</a>
-                            <a href="movie-detail.html" class="btn btn--secondary btn--sm">View Movie</a>
-                        </div>
-                    </div>
-                </article>
-                <!-- Review #2: Inception (Approved) -->
-                <article class="rv-review-card rv-review-card--approved" id="review-2">
-                    <div class="rv-thumb rv-thumb--inception" aria-hidden="true">Inception</div>
-                    <div class="rv-review-main">
-                        <div class="rv-review-head">
-                            <div>
-                                <h2 class="rv-movie-title"><a href="movie-detail.html">Inception</a></h2>
-                                <p class="rv-movie-meta">Sci-Fi &bull; 2010 &bull; Directed by Christopher Nolan</p>
-                            </div>
-                            <span class="badge badge--approved">Approved</span>
-                        </div>
-                        <div class="rv-rating-line">
-                            <span class="stars" role="img" aria-label="4 out of 5 stars"><span class="stars__filled">★★★★</span>☆</span>
-                            <span class="rating-value">4.0 / 5</span>
-                            <time datetime="2026-10-18">Submitted Oct 18, 2026</time>
-                        </div>
-                        <h3 class="rv-review-title">Dream logic done right</h3>
-                        <p class="rv-review-text">&ldquo;Brilliantly conceived world-building and dream logic, accompanied by an iconic Hans Zimmer score.&rdquo;</p>
-                        <p class="rv-review-note">✔ Published — visible to everyone on the movie page.</p>
-                        <div class="rv-review-actions">
-                            <a href="movie-detail.html" class="btn btn--secondary btn--sm">View Movie</a>
-                            <a href="submit-review.html?movie_id=2" class="btn btn--secondary btn--sm">Edit Review</a>
-                        </div>
-                    </div>
-                </article>
-                <!-- Review #1: The Dark Knight (Approved) -->
-                <article class="rv-review-card rv-review-card--approved" id="review-1">
-                    <div class="rv-thumb rv-thumb--dark-knight" aria-hidden="true">The Dark Knight</div>
-                    <div class="rv-review-main">
-                        <div class="rv-review-head">
-                            <div>
-                                <h2 class="rv-movie-title"><a href="movie-detail.html">The Dark Knight</a></h2>
-                                <p class="rv-movie-meta">Action &bull; 2008 &bull; Directed by Christopher Nolan</p>
-                            </div>
-                            <span class="badge badge--approved">Approved</span>
-                        </div>
-                        <div class="rv-rating-line">
-                            <span class="stars" role="img" aria-label="5 out of 5 stars"><span class="stars__filled">★★★★★</span></span>
-                            <span class="rating-value">5.0 / 5</span>
-                            <time datetime="2026-10-12">Submitted Oct 12, 2026</time>
-                        </div>
-                        <h3 class="rv-review-title">A masterclass in tension</h3>
-                        <p class="rv-review-text">&ldquo;A masterclass in tension and moral conflict. Heath Ledger delivers a legendary performance.&rdquo;</p>
-                        <p class="rv-review-note">✔ Published — visible to everyone on the movie page.</p>
-                        <div class="rv-review-actions">
-                            <a href="movie-detail.html" class="btn btn--secondary btn--sm">View Movie</a>
-                            <a href="submit-review.html?movie_id=1" class="btn btn--secondary btn--sm">Edit Review</a>
-                        </div>
-                    </div>
-                </article>
-        </section>
+        <div class="rv-empty-state" id="review-empty" hidden>
+            <h2>You haven't written any reviews yet</h2>
+            <p>Pick a movie from the catalog and share your opinion.</p>
+            <a href="movies-list.html" class="btn btn--primary">Browse the movie catalog</a>
+        </div>
 
-        <p class="rv-empty-hint">Showing all 5 of your reviews. Looking for something to watch? <a href="movies-list.html" style="color: var(--accent-primary);">Browse the movie catalog →</a></p>
+        <p class="rv-empty-hint" id="review-hint" hidden></p>
     </main>
 
-    <!-- Unified Footer -->
     <footer class="footer">
         <div class="footer-top">
             <div class="footer-left">
                 <h2>Great MOVIES deserve<br>great conversations!</h2>
                 <p>Read our expert reviews. Join the community. Let the silver screen ignite your imagination.<br>Because moments on screen become discussions off screen.</p>
-                <div class="social-icons">
-                    <span class="icon" title="Facebook">f</span>
-                    <span class="icon" title="Twitter / X">t</span>
-                    <span class="icon" title="LinkedIn">in</span>
-                    <span class="icon" title="YouTube">yt</span>
-                </div>
-                <p class="copyright">© 2026 CineReview. All rights reserved.</p>
             </div>
             <div class="footer-links">
                 <div class="link-column">
@@ -256,10 +122,6 @@
                         <li><a href="../../cover-page.html">Cover Page</a></li>
                     </ul>
                 </div>
-            </div>
-            <div class="footer-right-logo">
-                <div class="logo-box">🎟️ CINE REVIEW</div>
-                <p class="address">Faculty of Computers &amp; Artificial Intelligence<br>Web Engineering Project<br>Cairo University</p>
             </div>
         </div>
     </footer>
