@@ -11,7 +11,7 @@ const root = globalThis;
         throw new Error('Load the movieReviewSessions module before movie-detail.');
     }
 
-    if (sessions.requireRole(['user'])) {
+    if (sessions.requireRole(['user', 'admin', 'super_admin'])) {
 
     var SVG_NS = 'http://www.w3.org/2000/svg';
 
