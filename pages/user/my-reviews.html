@@ -9,8 +9,10 @@
     <link rel="stylesheet" href="../../css/layout.css">
     <link rel="stylesheet" href="../../css/components.css">
     <link rel="stylesheet" href="../../css/pages/reviews.css">
+    <link rel="stylesheet" href="../../css/pages/review-form.css">
     <script type="module" src="../../js/route-guard.js?role=user"></script>
     <script type="module" src="../../js/navbar.js"></script>
+    <script type="module" src="../../js/pages/my-reviews.js"></script>
 </head>
 <body>
 
@@ -71,152 +73,19 @@
             <span class="current">My Reviews</span>
         </nav>
 
-        <section class="rv-summary" aria-label="Review status summary">
-            <div class="rv-summary-item">
-                <span class="rv-summary-number">5</span>
-                <span class="rv-summary-label">Total Reviews</span>
-            </div>
-            <div class="rv-summary-item rv-summary-item--approved">
-                <span class="rv-summary-number">2</span>
-                <span class="rv-summary-label">Approved</span>
-            </div>
-            <div class="rv-summary-item rv-summary-item--pending">
-                <span class="rv-summary-number">2</span>
-                <span class="rv-summary-label">Pending</span>
-            </div>
-            <div class="rv-summary-item rv-summary-item--rejected">
-                <span class="rv-summary-number">1</span>
-                <span class="rv-summary-label">Rejected</span>
-            </div>
-        </section>
+        <div id="page-message" hidden role="status"></div>
 
-        <section class="rv-review-list" aria-label="My review history">
-                <article class="rv-review-card rv-review-card--pending" id="review-5">
-                    <div class="rv-thumb rv-thumb--parasite" aria-hidden="true">Parasite</div>
-                    <div class="rv-review-main">
-                        <div class="rv-review-head">
-                            <div>
-                                <h2 class="rv-movie-title"><a href="movie-detail.html">Parasite</a></h2>
-                                <p class="rv-movie-meta">Thriller &bull; 2019 &bull; Directed by Bong Joon-ho</p>
-                            </div>
-                            <span class="badge badge--pending">Pending</span>
-                        </div>
-                        <div class="rv-rating-line">
-                            <span class="stars" role="img" aria-label="5 out of 5 stars"><span class="stars__filled">★★★★★</span></span>
-                            <span class="rating-value">5.0 / 5</span>
-                            <time datetime="2026-10-29">Submitted Oct 29, 2026</time>
-                        </div>
-                        <h3 class="rv-review-title">Sharp, biting and unpredictable</h3>
-                        <p class="rv-review-text">&ldquo;A sharp, biting social satire that switches genres effortlessly. Completely unpredictable.&rdquo;</p>
-                        <p class="rv-review-note">⏳ Waiting for an administrator to moderate this review.</p>
-                        <div class="rv-review-actions">
-                            <a href="movie-detail.html" class="btn btn--secondary btn--sm">View Movie</a>
-                            <a href="submit-review.html?movie_id=6" class="btn btn--secondary btn--sm">Edit Review</a>
-                        </div>
-                    </div>
-                </article>
-                <article class="rv-review-card rv-review-card--pending" id="review-3">
-                    <div class="rv-thumb rv-thumb--pulp" aria-hidden="true">Pulp Fiction</div>
-                    <div class="rv-review-main">
-                        <div class="rv-review-head">
-                            <div>
-                                <h2 class="rv-movie-title"><a href="movie-detail.html">Pulp Fiction</a></h2>
-                                <p class="rv-movie-meta">Thriller &bull; 1994 &bull; Directed by Quentin Tarantino</p>
-                            </div>
-                            <span class="badge badge--pending">Pending</span>
-                        </div>
-                        <div class="rv-rating-line">
-                            <span class="stars" role="img" aria-label="5 out of 5 stars"><span class="stars__filled">★★★★★</span></span>
-                            <span class="rating-value">5.0 / 5</span>
-                            <time datetime="2026-10-26">Submitted Oct 26, 2026</time>
-                        </div>
-                        <h3 class="rv-review-title">Storytelling at its finest</h3>
-                        <p class="rv-review-text">&ldquo;Non-linear storytelling at its absolute finest. The dialogue crackles with personality.&rdquo;</p>
-                        <p class="rv-review-note">⏳ Waiting for an administrator to moderate this review.</p>
-                        <div class="rv-review-actions">
-                            <a href="movie-detail.html" class="btn btn--secondary btn--sm">View Movie</a>
-                            <a href="submit-review.html?movie_id=4" class="btn btn--secondary btn--sm">Edit Review</a>
-                        </div>
-                    </div>
-                </article>
-                <article class="rv-review-card rv-review-card--rejected" id="review-4">
-                    <div class="rv-thumb rv-thumb--budapest" aria-hidden="true">Grand Budapest</div>
-                    <div class="rv-review-main">
-                        <div class="rv-review-head">
-                            <div>
-                                <h2 class="rv-movie-title"><a href="movie-detail.html">The Grand Budapest Hotel</a></h2>
-                                <p class="rv-movie-meta">Comedy &bull; 2014 &bull; Directed by Wes Anderson</p>
-                            </div>
-                            <span class="badge badge--rejected">Rejected</span>
-                        </div>
-                        <div class="rv-rating-line">
-                            <span class="stars" role="img" aria-label="3 out of 5 stars"><span class="stars__filled">★★★</span>☆☆</span>
-                            <span class="rating-value">3.0 / 5</span>
-                            <time datetime="2026-10-21">Submitted Oct 21, 2026</time>
-                        </div>
-                        <h3 class="rv-review-title">Not really for me</h3>
-                        <p class="rv-review-text">&ldquo;It looks nice but I found it boring and a bit slow.&rdquo;</p>
-                        <div class="alert alert--danger" role="alert">
-                            <strong>Rejected by moderator</strong>
-                            Review does not meet critical criteria. Please expand with specific commentary on direction and narrative.
-                        </div>
-                        <div class="rv-review-actions">
-                            <a href="submit-review.html?movie_id=5" class="btn btn--primary btn--sm">Revise &amp; Resubmit</a>
-                            <a href="movie-detail.html" class="btn btn--secondary btn--sm">View Movie</a>
-                        </div>
-                    </div>
-                </article>
-                <article class="rv-review-card rv-review-card--approved" id="review-2">
-                    <div class="rv-thumb rv-thumb--inception" aria-hidden="true">Inception</div>
-                    <div class="rv-review-main">
-                        <div class="rv-review-head">
-                            <div>
-                                <h2 class="rv-movie-title"><a href="movie-detail.html">Inception</a></h2>
-                                <p class="rv-movie-meta">Sci-Fi &bull; 2010 &bull; Directed by Christopher Nolan</p>
-                            </div>
-                            <span class="badge badge--approved">Approved</span>
-                        </div>
-                        <div class="rv-rating-line">
-                            <span class="stars" role="img" aria-label="4 out of 5 stars"><span class="stars__filled">★★★★</span>☆</span>
-                            <span class="rating-value">4.0 / 5</span>
-                            <time datetime="2026-10-18">Submitted Oct 18, 2026</time>
-                        </div>
-                        <h3 class="rv-review-title">Dream logic done right</h3>
-                        <p class="rv-review-text">&ldquo;Brilliantly conceived world-building and dream logic, accompanied by an iconic Hans Zimmer score.&rdquo;</p>
-                        <p class="rv-review-note">✔ Published — visible to everyone on the movie page.</p>
-                        <div class="rv-review-actions">
-                            <a href="movie-detail.html" class="btn btn--secondary btn--sm">View Movie</a>
-                            <a href="submit-review.html?movie_id=2" class="btn btn--secondary btn--sm">Edit Review</a>
-                        </div>
-                    </div>
-                </article>
-                <article class="rv-review-card rv-review-card--approved" id="review-1">
-                    <div class="rv-thumb rv-thumb--dark-knight" aria-hidden="true">The Dark Knight</div>
-                    <div class="rv-review-main">
-                        <div class="rv-review-head">
-                            <div>
-                                <h2 class="rv-movie-title"><a href="movie-detail.html">The Dark Knight</a></h2>
-                                <p class="rv-movie-meta">Action &bull; 2008 &bull; Directed by Christopher Nolan</p>
-                            </div>
-                            <span class="badge badge--approved">Approved</span>
-                        </div>
-                        <div class="rv-rating-line">
-                            <span class="stars" role="img" aria-label="5 out of 5 stars"><span class="stars__filled">★★★★★</span></span>
-                            <span class="rating-value">5.0 / 5</span>
-                            <time datetime="2026-10-12">Submitted Oct 12, 2026</time>
-                        </div>
-                        <h3 class="rv-review-title">A masterclass in tension</h3>
-                        <p class="rv-review-text">&ldquo;A masterclass in tension and moral conflict. Heath Ledger delivers a legendary performance.&rdquo;</p>
-                        <p class="rv-review-note">✔ Published — visible to everyone on the movie page.</p>
-                        <div class="rv-review-actions">
-                            <a href="movie-detail.html" class="btn btn--secondary btn--sm">View Movie</a>
-                            <a href="submit-review.html?movie_id=1" class="btn btn--secondary btn--sm">Edit Review</a>
-                        </div>
-                    </div>
-                </article>
-        </section>
+        <section class="rv-summary" id="review-summary" aria-label="Review status summary"></section>
 
-        <p class="rv-empty-hint">Showing all 5 of your reviews. Looking for something to watch? <a href="movies-list.html" style="color: var(--accent-primary);">Browse the movie catalog →</a></p>
+        <section class="rv-review-list" id="review-list" aria-label="My review history"></section>
+
+        <div class="rv-empty-state" id="review-empty" hidden>
+            <h2>You haven't written any reviews yet</h2>
+            <p>Pick a movie from the catalog and share your opinion.</p>
+            <a href="movies-list.html" class="btn btn--primary">Browse the movie catalog</a>
+        </div>
+
+        <p class="rv-empty-hint" id="review-hint" hidden></p>
     </main>
 
     <footer class="footer">

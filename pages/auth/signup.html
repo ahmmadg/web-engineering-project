@@ -100,50 +100,5 @@
 
     </div>
   </main>
-
-  <script>
-    (function () {
-      var passwordInput = document.getElementById('password');
-      var constraintsList = document.getElementById('password-constraints');
-      if (!passwordInput || !constraintsList) {
-        return;
-      }
-
-      var checks = {
-        length: function (value) { return value.length >= 8; },
-        lowercase: function (value) { return /[a-z]/.test(value); },
-        uppercase: function (value) { return /[A-Z]/.test(value); },
-        number: function (value) { return /[0-9]/.test(value); }
-      };
-
-      function refreshConstraints() {
-        var value = passwordInput.value;
-        var items = constraintsList.querySelectorAll('[data-constraint]');
-
-        for (var i = 0; i < items.length; i++) {
-          var item = items[i];
-          var key = item.getAttribute('data-constraint');
-          var check = checks[key];
-          if (!check) {
-            continue;
-          }
-
-          var isMet = check(value);
-          var icon = item.querySelector('.constraint-icon');
-
-          item.classList.toggle('is-met', isMet);
-          item.classList.toggle('is-unmet', !isMet);
-
-          if (icon) {
-            icon.textContent = isMet ? '\u2713' : '\u2717';
-          }
-        }
-      }
-
-      passwordInput.addEventListener('input', refreshConstraints);
-      passwordInput.addEventListener('change', refreshConstraints);
-      refreshConstraints();
-    })();
-  </script>
 </body>
 </html>
