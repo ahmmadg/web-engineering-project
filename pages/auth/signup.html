@@ -7,7 +7,8 @@
   <link rel="stylesheet" href="../../css/reset.css">
   <link rel="stylesheet" href="../../css/variables.css">
   <link rel="stylesheet" href="../../css/pages/auth.css">
-  <script type="module" src="../../js/signup.js"></script>
+  <link rel="stylesheet" href="../../css/pages/signup.css">
+  <script type="module" src="../../js/signup.js?v=2"></script>
 </head>
 <body class="auth-wrapper">
 
@@ -29,7 +30,7 @@
           <p>Already have an account? <a href="login.html">Log in here</a></p>
         </div>
 
-        <form class="auth-form" id="signup-form" action="login.html" method="post">
+        <form class="auth-form" id="signup-form" action="../../index.html" method="post">
 
           <div class="auth-field">
             <label for="username">Username</label>
@@ -46,13 +47,31 @@
           <div class="row">
             <div class="auth-field">
               <label for="password">Password</label>
-              <input type="password" id="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).+" title="Use at least 8 characters, including an uppercase letter, a lowercase letter, and a number." required>
+              <input type="password" id="password" name="password" placeholder="At least 8 characters" autocomplete="new-password" minlength="8" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9]).+" title="Use at least 8 characters, including an uppercase letter, a lowercase letter, and a number." aria-describedby="password-constraints" required>
             </div>
             <div class="auth-field">
               <label for="confirm_password">Confirm Password</label>
               <input type="password" id="confirm_password" name="confirm_password" placeholder="Repeat password" autocomplete="new-password" aria-describedby="password-match-error" required>
               <p id="password-match-error" class="auth-form-message" role="alert" hidden></p>
             </div>
+            <ul id="password-constraints" class="password-constraints" aria-live="polite">
+              <li class="password-constraint is-unmet" data-constraint="length">
+                <span class="constraint-icon" aria-hidden="true">&#10007;</span>
+                <span>At least 8 characters</span>
+              </li>
+              <li class="password-constraint is-unmet" data-constraint="lowercase">
+                <span class="constraint-icon" aria-hidden="true">&#10007;</span>
+                <span>One lowercase letter (a-z)</span>
+              </li>
+              <li class="password-constraint is-unmet" data-constraint="uppercase">
+                <span class="constraint-icon" aria-hidden="true">&#10007;</span>
+                <span>One uppercase letter (A-Z)</span>
+              </li>
+              <li class="password-constraint is-unmet" data-constraint="number">
+                <span class="constraint-icon" aria-hidden="true">&#10007;</span>
+                <span>One number (0-9)</span>
+              </li>
+            </ul>
           </div>
 
           <div class="auth-field">
@@ -82,5 +101,49 @@
     </div>
   </main>
 
+  <script>
+    (function () {
+      var passwordInput = document.getElementById('password');
+      var constraintsList = document.getElementById('password-constraints');
+      if (!passwordInput || !constraintsList) {
+        return;
+      }
+
+      var checks = {
+        length: function (value) { return value.length >= 8; },
+        lowercase: function (value) { return /[a-z]/.test(value); },
+        uppercase: function (value) { return /[A-Z]/.test(value); },
+        number: function (value) { return /[0-9]/.test(value); }
+      };
+
+      function refreshConstraints() {
+        var value = passwordInput.value;
+        var items = constraintsList.querySelectorAll('[data-constraint]');
+
+        for (var i = 0; i < items.length; i++) {
+          var item = items[i];
+          var key = item.getAttribute('data-constraint');
+          var check = checks[key];
+          if (!check) {
+            continue;
+          }
+
+          var isMet = check(value);
+          var icon = item.querySelector('.constraint-icon');
+
+          item.classList.toggle('is-met', isMet);
+          item.classList.toggle('is-unmet', !isMet);
+
+          if (icon) {
+            icon.textContent = isMet ? '\u2713' : '\u2717';
+          }
+        }
+      }
+
+      passwordInput.addEventListener('input', refreshConstraints);
+      passwordInput.addEventListener('change', refreshConstraints);
+      refreshConstraints();
+    })();
+  </script>
 </body>
 </html>
