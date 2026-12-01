@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users — Super Admin</title>
+    <link rel="stylesheet" href="../../css/reset.css">
+    <link rel="stylesheet" href="../../css/variables.css">
+    <link rel="stylesheet" href="../../css/layout.css">
+    <link rel="stylesheet" href="../../css/components.css">
+    <link rel="stylesheet" href="../../css/pages/reviews.css">
+    <link rel="stylesheet" href="../../css/pages/admin.css">
+    <script src="../../js/storage.js"></script>
+    <script src="../../js/sessions.js"></script>
+    <script src="../../js/utils.js" defer></script>
+    <script src="../../js/navbar.js" defer></script>
+    <script src="../../js/manage-users.js"></script>
+</head>
+<body>
+    <header class="navbar navbar--admin"></header>
+
+    <main class="adm-container">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="../super-dashboard.html">Super Admin Dashboard</a>
+            <span class="separator">/</span>
+            <span class="current">Manage Users</span>
+        </nav>
+
+        <section class="rv-page-header">
+            <div>
+                <h1>Manage Users</h1>
+                <p>View all registered accounts, filter by username or role, and remove accounts when needed. Deleting a user also removes all of their reviews.</p>
+            </div>
+            <span class="rv-header-tag">Super Admin Control</span>
+        </section>
+
+        <div id="manage-users-status" hidden></div>
+
+        <section class="adm-filter-card" aria-label="Filter Users">
+            <form id="users-filter-form" class="adm-filter-row">
+                <div class="adm-field">
+                    <label class="adm-label" for="filter-username">Username</label>
+                    <input type="text" id="filter-username" name="username" class="adm-control" placeholder="Search by username...">
+                </div>
+
+                <div class="adm-field">
+                    <label class="adm-label" for="filter-role">Role</label>
+                    <select id="filter-role" name="role" class="adm-control">
+                        <option value="">All Roles</option>
+                        <option value="user">User</option>
+                        <option value="admin">Admin</option>
+                        <option value="superAdmin">Super Admin</option>
+                    </select>
+                </div>
+
+                <div class="adm-filter-actions">
+                    <button type="button" id="clear-user-filters" class="btn btn--secondary btn--sm">Clear</button>
+                    <button type="submit" class="btn btn--primary btn--sm">Filter</button>
+                </div>
+            </form>
+        </section>
+
+        <div class="adm-toolbar">
+            <p id="users-result-count">Showing 0 of 0 users</p>
+        </div>
+
+        <div class="table-wrapper" id="users-table-wrapper">
+            <table class="data-table">
+                <caption class="sr-only">Registered user accounts</caption>
+                <thead>
+                    <tr>
+                        <th scope="col" style="width: 80px;">ID</th>
+                        <th scope="col">Username</th>
+                        <th scope="col">Email</th>
+                        <th scope="col" style="width: 150px;">Role</th>
+                        <th scope="col" style="width: 110px;">Reviews</th>
+                        <th scope="col" style="text-align: right; width: 190px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="users-table-body"></tbody>
+            </table>
+        </div>
+
+        <section class="adm-empty-box" id="users-empty-state" hidden aria-live="polite">
+            <p id="users-empty-message">No users match your filters.</p>
+            <button type="button" id="empty-clear-users" class="btn btn--secondary btn--sm" style="margin-top: 1rem;">Clear Filters</button>
+        </section>
+    </main>
+</body>
+</html>

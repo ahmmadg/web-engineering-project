@@ -539,7 +539,7 @@
 }
 
 /* --------------------------------------------------------------------------
-   8. Phase 2 Enhancements: Guards, Empty States, Native Dialog & Manage Admins
+   8. Phase 2 Enhancements: Guards, Empty States, Native Dialog, Manage Users & Admins
    -------------------------------------------------------------------------- */
 [hidden] {
     display: none !important;
@@ -611,6 +611,91 @@
     border-color: rgba(229, 141, 71, 0.5);
 }
 
+/* Manage Users Filter & Toolbar (Member 2) */
+.adm-filter-card {
+    background-color: var(--bg-surface, #1a1a1a);
+    border: 1px solid #2a2a2a;
+    border-radius: var(--radius-md, 8px);
+    padding: 1.4rem 1.6rem;
+    margin-bottom: 1.5rem;
+}
+
+.adm-filter-row {
+    display: grid;
+    grid-template-columns: 1fr 240px auto;
+    gap: 1rem;
+    align-items: end;
+}
+
+.adm-filter-card .adm-field {
+    margin-bottom: 0;
+}
+
+.adm-filter-card input[type="text"].adm-control,
+.adm-filter-card select.adm-control {
+    height: 44px;
+    padding: 0 0.9rem;
+    background-color: #222222;
+    border: 1px solid #383838;
+    border-radius: var(--radius-md, 8px);
+    color: #ffffff;
+    font-size: 0.92rem;
+}
+
+.adm-filter-actions {
+    display: flex;
+    gap: 0.6rem;
+    align-items: center;
+}
+
+.adm-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    color: var(--text-dim, #aaaaaa);
+    font-size: 0.9rem;
+}
+
+.badge--role-user {
+    background-color: rgba(59, 130, 246, 0.15);
+    color: #93c5fd;
+    border-color: rgba(59, 130, 246, 0.4);
+}
+
+.badge--role-admin {
+    background-color: rgba(229, 141, 71, 0.15);
+    color: #f5a973;
+    border-color: rgba(229, 141, 71, 0.45);
+}
+
+.badge--role-super {
+    background-color: rgba(139, 92, 246, 0.18);
+    color: #c4b5fd;
+    border-color: rgba(139, 92, 246, 0.45);
+}
+
+.adm-protected-tag {
+    display: inline-block;
+    font-size: 0.78rem;
+    color: var(--text-dim, #aaaaaa);
+    padding: 0.3rem 0.7rem;
+    border: 1px solid #333333;
+    border-radius: var(--pill, 999px);
+}
+
+.adm-empty-box {
+    background-color: var(--bg-surface, #1a1a1a);
+    border: 1px solid #2a2a2a;
+    border-radius: var(--radius-md, 8px);
+    padding: 2.5rem 1.5rem;
+    text-align: center;
+    color: var(--text-muted, #cccccc);
+    margin-bottom: 2.5rem;
+}
+
 /* Native <dialog> Confirmation Modal */
 .adm-dialog {
     margin: auto;
@@ -653,11 +738,29 @@
     color: var(--text-muted, #cccccc);
 }
 
+.adm-dialog h3 {
+    margin: 1.5rem 1.75rem 0.75rem;
+    font-size: 1.2rem;
+    color: #ffffff;
+}
+
+.adm-dialog p {
+    color: var(--text-muted, #cccccc);
+    font-size: 0.92rem;
+    line-height: 1.55;
+    margin: 0 1.75rem 1.5rem;
+}
+
 .adm-dialog-actions {
     display: flex;
     justify-content: flex-end;
     gap: 0.75rem;
-    padding-top: 0.75rem;
+    padding: 0.75rem 1.75rem 1.5rem;
     border-top: 1px solid #2b2b2b;
 }
 
+@media (max-width: 860px) {
+    .adm-filter-row {
+        grid-template-columns: 1fr;
+    }
+}
