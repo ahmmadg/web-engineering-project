@@ -6,6 +6,7 @@ if (!sessions.redirectToHome()) {
     var username = document.getElementById('username');
     var email = document.getElementById('email');
     var password = document.getElementById('password');
+    var passwordConstraintsList = document.getElementById('password-constraints');
     var confirmation = document.getElementById('confirm_password');
     var passwordMatchError = document.getElementById('password-match-error');
     var usernameError = document.getElementById('username-error');
@@ -13,6 +14,40 @@ if (!sessions.redirectToHome()) {
     var role = document.getElementById('role');
     var message = document.getElementById('signup-message');
     var submitButton = form.querySelector('button[type="submit"]');
+
+    var passwordConstraintChecks = {
+        length: function (value) { return value.length >= 8; },
+        lowercase: function (value) { return /[a-z]/.test(value); },
+        uppercase: function (value) { return /[A-Z]/.test(value); },
+        number: function (value) { return /[0-9]/.test(value); }
+    };
+
+    function updatePasswordConstraints() {
+        if (!passwordConstraintsList) {
+            return;
+        }
+
+        var value = password.value;
+        var items = passwordConstraintsList.querySelectorAll('[data-constraint]');
+
+        items.forEach(function (item) {
+            var key = item.getAttribute('data-constraint');
+            var check = passwordConstraintChecks[key];
+            if (!check) {
+                return;
+            }
+
+            var isMet = check(value);
+            var icon = item.querySelector('.constraint-icon');
+
+            item.classList.toggle('is-met', isMet);
+            item.classList.toggle('is-unmet', !isMet);
+
+            if (icon) {
+                icon.textContent = isMet ? '\u2713' : '\u2717';
+            }
+        });
+    }
 
     function validatePasswordMatch() {
         var passwordsDoNotMatch = confirmation.value && confirmation.value !== password.value;
@@ -88,6 +123,9 @@ if (!sessions.redirectToHome()) {
         message.hidden = false;
     }
 
+    password.addEventListener('input', updatePasswordConstraints);
+    password.addEventListener('change', updatePasswordConstraints);
+
     [password, confirmation].forEach(function (field) {
         field.addEventListener('input', validatePasswordMatch);
         field.addEventListener('change', validatePasswordMatch);
@@ -95,6 +133,7 @@ if (!sessions.redirectToHome()) {
 
     form.addEventListener('input', updateSubmitButton);
     form.addEventListener('change', updateSubmitButton);
+    updatePasswordConstraints();
     updateSubmitButton();
 
     form.addEventListener('submit', function (event) {
@@ -113,11 +152,12 @@ if (!sessions.redirectToHome()) {
                 password: password.value,
                 role: role.value
             });
+            sessions.login(username.value.trim(), password.value);
         } catch (error) {
             showSaveError(error);
             return;
         }
 
-        globalThis.location.href = 'login.html';
+        globalThis.location.href = '../../index.html';
     });
 }

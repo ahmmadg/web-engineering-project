@@ -1,14 +1,17 @@
-(function (root) {
-    'use strict';
+﻿import storage from './storage.js';
+import sessions from './sessions.js';
+import utils from './utils.js';
+import './navbar.js';
+import { confirmDialog } from './dialog.js';
+const dialogApi = { confirmDialog };
+const root = globalThis;
 
-    if (!root.movieReviewSessions ||
-        typeof root.movieReviewSessions.requireRole !== 'function') {
+    if (!sessions ||
+        typeof sessions.requireRole !== 'function') {
         throw new Error('Load the movieReviewSessions module before manage-users.');
     }
 
-    if (!root.movieReviewSessions.requireRole(['super_admin'])) {
-        return;
-    }
+    if (sessions.requireRole(['super_admin'])) {
 
     function normalizeRole(role) {
         if (typeof role !== 'string') {
@@ -52,8 +55,8 @@
             root.confirmDialog(options);
             return;
         }
-        if (root.movieReviewDialog && typeof root.movieReviewDialog.confirmDialog === 'function') {
-            root.movieReviewDialog.confirmDialog(options);
+        if (dialogApi && typeof dialogApi.confirmDialog === 'function') {
+            dialogApi.confirmDialog(options);
             return;
         }
 
@@ -134,26 +137,26 @@
     }
 
     function deleteUserAndReviews(targetUserId) {
-        var currentUser = root.movieReviewSessions.getCurrentUser();
+        var currentUser = sessions.getCurrentUser();
         if (!currentUser || normalizeRole(currentUser.role) !== 'super_admin') {
             return { ok: false, message: 'Only a Super Admin can delete users.' };
         }
 
-        var targetUser = root.movieReviewStorage.getById('users', targetUserId);
+        var targetUser = storage.getById('users', targetUserId);
         var check = canDeleteUser(targetUser, currentUser);
         if (!check.allowed) {
             return { ok: false, message: check.reason };
         }
 
-        var userReviews = root.movieReviewStorage.find('reviews', function (review) {
+        var userReviews = storage.find('reviews', function (review) {
             return review && Number(review.userId) === Number(targetUserId);
         });
 
         userReviews.forEach(function (review) {
-            root.movieReviewStorage.remove('reviews', review.id);
+            storage.remove('reviews', review.id);
         });
 
-        var removed = root.movieReviewStorage.remove('users', targetUserId);
+        var removed = storage.remove('users', targetUserId);
         if (!removed) {
             return { ok: false, message: 'Unable to delete user #' + String(targetUserId) + '.' };
         }
@@ -167,7 +170,7 @@
     }
 
     function init() {
-        if (!root.movieReviewStorage || typeof root.movieReviewStorage.find !== 'function') {
+        if (!storage || typeof storage.find !== 'function') {
             throw new Error('Load the movieReviewStorage module before manage-users.');
         }
 
@@ -188,8 +191,8 @@
             if (!statusBanner) {
                 return;
             }
-            if (root.movieReviewUtils && typeof root.movieReviewUtils.showMessage === 'function') {
-                root.movieReviewUtils.showMessage(statusBanner, text, type);
+            if (utils && typeof utils.showMessage === 'function') {
+                utils.showMessage(statusBanner, text, type);
             } else {
                 statusBanner.textContent = text;
                 statusBanner.className = 'alert alert--' + type;
@@ -198,18 +201,18 @@
         }
 
         function countReviewsForUser(userId) {
-            return root.movieReviewStorage.find('reviews', function (review) {
+            return storage.find('reviews', function (review) {
                 return review && Number(review.userId) === Number(userId);
             }).length;
         }
 
         function renderUsers() {
-            var currentUser = root.movieReviewSessions.getCurrentUser();
+            var currentUser = sessions.getCurrentUser();
             var usernameQuery = usernameInput ? usernameInput.value.trim().toLowerCase() : '';
             var roleFilter = roleSelect ? normalizeRole(roleSelect.value) : '';
-            var totalUsers = root.movieReviewStorage.getAll('users').length;
+            var totalUsers = storage.getAll('users').length;
 
-            var matchedUsers = root.movieReviewStorage.find('users', function (user) {
+            var matchedUsers = storage.find('users', function (user) {
                 if (!user) {
                     return false;
                 }
@@ -363,4 +366,5 @@
     } else {
         init();
     }
-}(typeof globalThis !== 'undefined' ? globalThis : this));
+
+}

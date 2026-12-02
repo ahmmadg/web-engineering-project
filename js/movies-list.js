@@ -1,14 +1,16 @@
-(function (root) {
-    'use strict';
+﻿import storage from './storage.js';
+import sessions from './sessions.js';
+import utils from './utils.js';
+import './navbar.js';
+import { getAverageRating } from './ratings.js';
+const root = globalThis;
 
-    if (!root.movieReviewSessions ||
-        typeof root.movieReviewSessions.requireRole !== 'function') {
+    if (!sessions ||
+        typeof sessions.requireRole !== 'function') {
         throw new Error('Load the movieReviewSessions module before movies-list.');
     }
 
-    if (!root.movieReviewSessions.requireRole(['user'])) {
-        return;
-    }
+    if (sessions.requireRole(['user'])) {
 
     var SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -45,7 +47,7 @@
 
     function getApprovedCount(movieId) {
         var targetId = Number(movieId);
-        return root.movieReviewStorage.find('reviews', function (review) {
+        return storage.find('reviews', function (review) {
             return review &&
                 Number(review.movieId) === targetId &&
                 typeof review.status === 'string' &&
@@ -247,10 +249,10 @@
     }
 
     function init() {
-        if (!root.movieReviewStorage || typeof root.movieReviewStorage.find !== 'function') {
+        if (!storage || typeof storage.find !== 'function') {
             throw new Error('Load the movieReviewStorage module before movies-list.');
         }
-        if (typeof root.getAverageRating !== 'function') {
+        if (typeof getAverageRating !== 'function') {
             throw new Error('Load the ratings module before movies-list.');
         }
 
@@ -274,8 +276,8 @@
         var emptyTitle = doc.getElementById('empty-state-title');
         var emptyMessage = doc.getElementById('empty-state-message');
 
-        if (yearInput && root.movieReviewUtils && typeof root.movieReviewUtils.nextYear === 'function') {
-            yearInput.max = root.movieReviewUtils.nextYear().slice(0, 4);
+        if (yearInput && utils && typeof utils.nextYear === 'function') {
+            yearInput.max = utils.nextYear().slice(0, 4);
         }
 
         function syncGenreOptions() {
@@ -287,7 +289,7 @@
                 existingValues.add(opt.value.trim().toLowerCase());
             });
 
-            root.movieReviewStorage.getAll('movies').forEach(function (movie) {
+            storage.getAll('movies').forEach(function (movie) {
                 splitGenres(movie && movie.genre).forEach(function (genreName) {
                     var key = genreName.toLowerCase();
                     if (!existingValues.has(key)) {
@@ -425,9 +427,9 @@
 
         function applyAndRender() {
             var filters = getFilterValues();
-            var totalMovies = root.movieReviewStorage.getAll('movies').length;
+            var totalMovies = storage.getAll('movies').length;
 
-            var matchedMovies = root.movieReviewStorage.find('movies', function (movie) {
+            var matchedMovies = storage.find('movies', function (movie) {
                 if (!movie) {
                     return false;
                 }
@@ -474,7 +476,7 @@
             var enriched = matchedMovies.map(function (movie) {
                 return {
                     movie: movie,
-                    avgRating: root.getAverageRating(movie.id),
+                    avgRating: getAverageRating(movie.id),
                     approvedCount: getApprovedCount(movie.id)
                 };
             });
@@ -595,4 +597,5 @@
     } else {
         init();
     }
-}(typeof globalThis !== 'undefined' ? globalThis : this));
+
+}

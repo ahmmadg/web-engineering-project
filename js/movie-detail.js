@@ -1,14 +1,17 @@
-(function (root) {
-    'use strict';
+﻿import storage from './storage.js';
+import sessions from './sessions.js';
+import utils from './utils.js';
+import './navbar.js';
+import { getAverageRating } from './ratings.js';
+import * as reviewsApi from './reviews.js';
+const root = globalThis;
 
-    if (!root.movieReviewSessions ||
-        typeof root.movieReviewSessions.requireRole !== 'function') {
+    if (!sessions ||
+        typeof sessions.requireRole !== 'function') {
         throw new Error('Load the movieReviewSessions module before movie-detail.');
     }
 
-    if (!root.movieReviewSessions.requireRole(['user'])) {
-        return;
-    }
+    if (sessions.requireRole(['user', 'admin', 'super_admin'])) {
 
     var SVG_NS = 'http://www.w3.org/2000/svg';
 
@@ -58,14 +61,14 @@
     }
 
     function getApprovedReviewsForMovie(movieId) {
-        if (root.movieReviewReviews && typeof root.movieReviewReviews.getApprovedReviews === 'function') {
-            return root.movieReviewReviews.getApprovedReviews(movieId);
+        if (reviewsApi && typeof reviewsApi.getApprovedReviews === 'function') {
+            return reviewsApi.getApprovedReviews(movieId);
         }
         if (typeof root.getApprovedReviews === 'function') {
             return root.getApprovedReviews(movieId);
         }
 
-        return root.movieReviewStorage.find('reviews', function (review) {
+        return storage.find('reviews', function (review) {
             return review &&
                 Number(review.movieId) === movieId &&
                 typeof review.status === 'string' &&
@@ -91,9 +94,9 @@
         if (!value) {
             return 'Unknown date';
         }
-        if (root.movieReviewUtils && typeof root.movieReviewUtils.formatDate === 'function') {
+        if (utils && typeof utils.formatDate === 'function') {
             try {
-                return root.movieReviewUtils.formatDate(value);
+                return utils.formatDate(value);
             } catch (error) {
                 return String(value);
             }
@@ -205,7 +208,7 @@
     function createReviewCard(review) {
         var doc = root.document;
         var reviewer = review.userId !== undefined && review.userId !== null
-            ? root.movieReviewStorage.getById('users', review.userId)
+            ? storage.getById('users', review.userId)
             : null;
         var reviewerName = reviewer && reviewer.username
             ? reviewer.username
@@ -327,10 +330,10 @@
     }
 
     function init() {
-        if (!root.movieReviewStorage || typeof root.movieReviewStorage.getById !== 'function') {
+        if (!storage || typeof storage.getById !== 'function') {
             throw new Error('Load the movieReviewStorage module before movie-detail.');
         }
-        if (typeof root.getAverageRating !== 'function') {
+        if (typeof getAverageRating !== 'function') {
             throw new Error('Load the ratings module before movie-detail.');
         }
 
@@ -344,7 +347,7 @@
             return;
         }
 
-        var movie = root.movieReviewStorage.getById('movies', movieId);
+        var movie = storage.getById('movies', movieId);
         if (!movie) {
             showErrorState(
                 'Movie Not Found',
@@ -384,7 +387,7 @@
         }
 
         var creator = movie.createdBy !== undefined && movie.createdBy !== null
-            ? root.movieReviewStorage.getById('users', movie.createdBy)
+            ? storage.getById('users', movie.createdBy)
             : null;
         var creatorDisplay = creator && creator.username
             ? creator.username + ' (ID #' + String(movie.createdBy) + ')'
@@ -392,7 +395,7 @@
                 ? 'Admin #' + String(movie.createdBy)
                 : 'System');
 
-        var utils = root.movieReviewUtils;
+        var utils = utils;
         var setText = utils && typeof utils.setText === 'function'
             ? utils.setText
             : function (el, val) { if (el) el.textContent = val; };
@@ -416,7 +419,7 @@
         }
 
         var approvedReviews = getApprovedReviewsForMovie(movie.id);
-        var avgRating = root.getAverageRating(movie.id);
+        var avgRating = getAverageRating(movie.id);
 
         var avgNumberEl = doc.getElementById('detail-avg-number');
         var starsRowEl = doc.getElementById('detail-stars-row');
@@ -477,4 +480,5 @@
     } else {
         init();
     }
-}(typeof globalThis !== 'undefined' ? globalThis : this));
+
+}
