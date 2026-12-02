@@ -152,12 +152,11 @@ if (!sessions.redirectToHome()) {
                 password: password.value,
                 role: role.value
             });
-            sessions.login(username.value.trim(), password.value);
         } catch (error) {
             showSaveError(error);
             return;
         }
 
-        globalThis.location.href = '../../index.html';
+        globalThis.location.href = 'login.html';
     });
 }
