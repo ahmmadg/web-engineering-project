@@ -9,9 +9,10 @@
     <link rel="stylesheet" href="../../css/layout.css">
     <link rel="stylesheet" href="../../css/components.css">
     <link rel="stylesheet" href="../../css/pages/reviews.css">
-    <script src="../../js/storage.js" defer></script>
-    <script src="../../js/sessions.js" defer></script>
-    <script src="../../js/navbar.js" defer></script>
+    <link rel="stylesheet" href="../../css/pages/review-form.css">
+    <!-- Own guard inside manage-reviews.js: admin AND super admin may enter (route-guard.js allows only one role). -->
+    <script type="module" src="../../js/pages/manage-reviews.js"></script>
+    <script type="module" src="../../js/navbar.js"></script>
 </head>
 <body>
 
@@ -65,28 +66,26 @@
             <span class="current">Manage Reviews</span>
         </nav>
 
-        <section class="rv-summary rv-admin-summary" aria-label="Moderation summary">
-            <div class="rv-summary-item">
-                <span class="rv-summary-number">5</span>
-                <span class="rv-summary-label">Total Reviews</span>
-            </div>
-            <div class="rv-summary-item rv-summary-item--approved">
-                <span class="rv-summary-number">2</span>
-                <span class="rv-summary-label">Approved</span>
-            </div>
-            <div class="rv-summary-item rv-summary-item--pending">
-                <span class="rv-summary-number">2</span>
-                <span class="rv-summary-label">Pending</span>
-            </div>
-            <div class="rv-summary-item rv-summary-item--rejected">
-                <span class="rv-summary-number">1</span>
-                <span class="rv-summary-label">Rejected</span>
-            </div>
-        </section>
+        <div id="page-message" hidden role="status"></div>
+
+        <section class="rv-summary rv-admin-summary" id="review-summary" aria-label="Moderation summary"></section>
 
         <div class="rv-table-legend">
             <span><strong>Accept</strong> publishes the review.</span>
-            <span><strong>Reject</strong> needs a rejection note of at least 15 characters.</span>
+            <span><strong>Reject</strong> needs a message for the author.</span>
+            <span>Only <strong>Pending</strong> reviews can be decided.</span>
+        </div>
+
+        <!-- Super admin only (hidden by js/pages/manage-reviews.js for normal admins) -->
+        <div class="rv-filter-bar" id="filter-bar" hidden>
+            <label for="status-filter">Filter by status</label>
+            <select id="status-filter" name="status">
+                <option value="">All reviews</option>
+                <option value="Pending">Pending</option>
+                <option value="Approved">Approved</option>
+                <option value="Rejected">Rejected</option>
+            </select>
+            <span id="filter-count" class="rv-filter-count"></span>
         </div>
 
         <div class="table-wrapper">
@@ -103,109 +102,12 @@
                         <th scope="col">Moderation</th>
                     </tr>
                 </thead>
-                <tbody>
-                    <tr id="review-1">
-                        <td class="rv-cell-id">#1</td>
-                        <td class="rv-cell-user">john_doe</td>
-                        <td class="rv-cell-movie"><a href="../user/movie-detail.html">The Dark Knight</a><small>Action &bull; 2008</small></td>
-                        <td><span class="stars" role="img" aria-label="5 out of 5 stars"><span class="stars__filled">★★★★★</span></span></td>
-                        <td class="rv-cell-review"><strong>A masterclass in tension</strong>A masterclass in tension and moral conflict. Heath Ledger delivers a legendary performance.</td>
-                        <td><span class="badge badge--approved">Approved</span></td>
-                        <td class="rv-cell-moderation">
-                            <form class="table-actions" action="manage-reviews.html" method="get">
-                                <input type="hidden" name="review_id" value="1">
-                                <label class="sr-only" for="note-1">Rejection note for review #1</label>
-                                <textarea id="note-1" name="rejection_note" rows="2" minlength="15" maxlength="300" required
-                                          placeholder="Rejection note (required when rejecting)"></textarea>
-                                <div class="rv-btn-row">
-                                    <button type="submit" name="action" value="accept" class="btn btn--success btn--sm" formnovalidate>✔ Accept</button>
-                                    <button type="submit" name="action" value="reject" class="btn btn--danger btn--sm">✖ Reject</button>
-                                </div>
-                            </form>
-                        </td>
-                    </tr>
-                    <tr id="review-2">
-                        <td class="rv-cell-id">#2</td>
-                        <td class="rv-cell-user">sarah_m</td>
-                        <td class="rv-cell-movie"><a href="../user/movie-detail.html">Inception</a><small>Sci-Fi &bull; 2010</small></td>
-                        <td><span class="stars" role="img" aria-label="4 out of 5 stars"><span class="stars__filled">★★★★</span>☆</span></td>
-                        <td class="rv-cell-review"><strong>Dream logic done right</strong>Brilliantly conceived world-building and dream logic, accompanied by an iconic Hans Zimmer score.</td>
-                        <td><span class="badge badge--approved">Approved</span></td>
-                        <td class="rv-cell-moderation">
-                            <form class="table-actions" action="manage-reviews.html" method="get">
-                                <input type="hidden" name="review_id" value="2">
-                                <label class="sr-only" for="note-2">Rejection note for review #2</label>
-                                <textarea id="note-2" name="rejection_note" rows="2" minlength="15" maxlength="300" required
-                                          placeholder="Rejection note (required when rejecting)"></textarea>
-                                <div class="rv-btn-row">
-                                    <button type="submit" name="action" value="accept" class="btn btn--success btn--sm" formnovalidate>✔ Accept</button>
-                                    <button type="submit" name="action" value="reject" class="btn btn--danger btn--sm">✖ Reject</button>
-                                </div>
-                            </form>
-                        </td>
-                    </tr>
-                    <tr id="review-3">
-                        <td class="rv-cell-id">#3</td>
-                        <td class="rv-cell-user">moviefan99</td>
-                        <td class="rv-cell-movie"><a href="../user/movie-detail.html">Pulp Fiction</a><small>Thriller &bull; 1994</small></td>
-                        <td><span class="stars" role="img" aria-label="5 out of 5 stars"><span class="stars__filled">★★★★★</span></span></td>
-                        <td class="rv-cell-review"><strong>Storytelling at its finest</strong>Non-linear storytelling at its absolute finest. The dialogue crackles with personality.</td>
-                        <td><span class="badge badge--pending">Pending</span></td>
-                        <td class="rv-cell-moderation">
-                            <form class="table-actions" action="manage-reviews.html" method="get">
-                                <input type="hidden" name="review_id" value="3">
-                                <label class="sr-only" for="note-3">Rejection note for review #3</label>
-                                <textarea id="note-3" name="rejection_note" rows="2" minlength="15" maxlength="300" required
-                                          placeholder="Rejection note (required when rejecting)"></textarea>
-                                <div class="rv-btn-row">
-                                    <button type="submit" name="action" value="accept" class="btn btn--success btn--sm" formnovalidate>✔ Accept</button>
-                                    <button type="submit" name="action" value="reject" class="btn btn--danger btn--sm">✖ Reject</button>
-                                </div>
-                            </form>
-                        </td>
-                    </tr>
-                    <tr id="review-4">
-                        <td class="rv-cell-id">#4</td>
-                        <td class="rv-cell-user">alex_w</td>
-                        <td class="rv-cell-movie"><a href="../user/movie-detail.html">The Grand Budapest Hotel</a><small>Comedy &bull; 2014</small></td>
-                        <td><span class="stars" role="img" aria-label="3 out of 5 stars"><span class="stars__filled">★★★</span>☆☆</span></td>
-                        <td class="rv-cell-review"><strong>Not really for me</strong>It looks nice but I found it boring and a bit slow.</td>
-                        <td><span class="badge badge--rejected">Rejected</span></td>
-                        <td class="rv-cell-moderation">
-                            <form class="table-actions" action="manage-reviews.html" method="get">
-                                <input type="hidden" name="review_id" value="4">
-                                <label class="sr-only" for="note-4">Rejection note for review #4</label>
-                                <textarea id="note-4" name="rejection_note" rows="2" minlength="15" maxlength="300" required
-                                          placeholder="Rejection note (required when rejecting)">Review does not meet critical criteria. Please expand with specific commentary on direction and narrative.</textarea>
-                                <div class="rv-btn-row">
-                                    <button type="submit" name="action" value="accept" class="btn btn--success btn--sm" formnovalidate>✔ Accept</button>
-                                    <button type="submit" name="action" value="reject" class="btn btn--danger btn--sm">✖ Reject</button>
-                                </div>
-                            </form>
-                        </td>
-                    </tr>
-                    <tr id="review-5">
-                        <td class="rv-cell-id">#5</td>
-                        <td class="rv-cell-user">cinephile</td>
-                        <td class="rv-cell-movie"><a href="../user/movie-detail.html">Parasite</a><small>Thriller &bull; 2019</small></td>
-                        <td><span class="stars" role="img" aria-label="5 out of 5 stars"><span class="stars__filled">★★★★★</span></span></td>
-                        <td class="rv-cell-review"><strong>Sharp, biting and unpredictable</strong>A sharp, biting social satire that switches genres effortlessly. Completely unpredictable.</td>
-                        <td><span class="badge badge--pending">Pending</span></td>
-                        <td class="rv-cell-moderation">
-                            <form class="table-actions" action="manage-reviews.html" method="get">
-                                <input type="hidden" name="review_id" value="5">
-                                <label class="sr-only" for="note-5">Rejection note for review #5</label>
-                                <textarea id="note-5" name="rejection_note" rows="2" minlength="15" maxlength="300" required
-                                          placeholder="Rejection note (required when rejecting)"></textarea>
-                                <div class="rv-btn-row">
-                                    <button type="submit" name="action" value="accept" class="btn btn--success btn--sm" formnovalidate>✔ Accept</button>
-                                    <button type="submit" name="action" value="reject" class="btn btn--danger btn--sm">✖ Reject</button>
-                                </div>
-                            </form>
-                        </td>
-                    </tr>
-                </tbody>
+                <tbody id="review-rows"></tbody>
             </table>
+        </div>
+        <div class="rv-empty-state" id="review-empty" hidden>
+            <h2>No reviews to show</h2>
+            <p>There are no reviews with this status yet.</p>
         </div>
     </main>
 
