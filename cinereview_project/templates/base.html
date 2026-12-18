@@ -1,0 +1,86 @@
+{% load static cinereview_tags %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}CineReview{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/reset.css' %}">
+    <link rel="stylesheet" href="{% static 'css/variables.css' %}">
+    <link rel="stylesheet" href="{% static 'css/layout.css' %}">
+    <link rel="stylesheet" href="{% static 'css/components.css' %}">
+    <link rel="stylesheet" href="{% static 'css/phase3.css' %}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="{% block body_class %}{% endblock %}">
+    {% block navbar %}
+    <header class="navbar{% if request.user.is_authenticated %}{% if request.user.role == 'admin' or request.user.role == 'super_admin' %} navbar--admin{% endif %}{% endif %}">
+        <a href="{% url 'home' %}" class="logo">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="4" width="20" height="16" rx="2"/>
+                <path d="M7 8v8"/>
+                <path d="M17 8v8"/>
+                <path d="M2 12h20"/>
+            </svg>
+            <span>CineReview</span>
+        </a>
+
+        <nav class="nav-links" aria-label="Main navigation">
+            {% if not request.user.is_authenticated %}
+                <a href="{% url 'home' %}" class="{% is_nav_active request '/' %}">Home</a>
+            {% elif request.user.role == 'user' %}
+                {% nav_url 'movies:movies_list|movies:movie_list' '/movies/' as movies_href %}
+                {% nav_url 'reviews:my_reviews' '/reviews/my/' as my_reviews_href %}
+                <a href="{{ movies_href }}" class="{% is_nav_active request movies_href %}">Movies</a>
+                <a href="{{ my_reviews_href }}" class="{% is_nav_active request my_reviews_href %}">My Reviews</a>
+            {% elif request.user.role == 'admin' %}
+                {% nav_url 'movies:manage_movies|movies:admin_movies' '/movies/admin/' as admin_movies_href %}
+                {% nav_url 'movies:add_movie|movies:movie_create' '/movies/admin/add/' as add_movie_href %}
+                {% nav_url 'reviews:manage_reviews' '/reviews/manage/' as manage_reviews_href %}
+                <a href="{{ admin_movies_href }}" class="{% is_nav_active request admin_movies_href %}">Movies</a>
+                <a href="{{ add_movie_href }}" class="{% is_nav_active request add_movie_href %}">Add Movie</a>
+                <a href="{{ manage_reviews_href }}" class="{% is_nav_active request manage_reviews_href %}">Manage Reviews</a>
+            {% elif request.user.role == 'super_admin' %}
+                {% url 'accounts:super_dashboard' as super_dash_href %}
+                {% nav_url 'movies:manage_users' '/movies/manage-users/' as manage_users_href %}
+                {% nav_url 'movies:manage_admins' '/movies/manage-admins/' as manage_admins_href %}
+                {% nav_url 'reviews:manage_reviews' '/reviews/manage/' as manage_reviews_href %}
+                {% nav_url 'movies:manage_movies|movies:admin_movies' '/movies/admin/' as admin_movies_href %}
+                <a href="{{ super_dash_href }}" class="{% is_nav_active request super_dash_href %}">Dashboard</a>
+                <a href="{{ manage_users_href }}" class="{% is_nav_active request manage_users_href %}">Users</a>
+                <a href="{{ manage_admins_href }}" class="{% is_nav_active request manage_admins_href %}">Admins</a>
+                <a href="{{ manage_reviews_href }}" class="{% is_nav_active request manage_reviews_href %}">Reviews</a>
+                <a href="{{ admin_movies_href }}" class="{% is_nav_active request admin_movies_href %}">Movies</a>
+            {% endif %}
+        </nav>
+
+        <div class="user-nav-actions">
+            {% if not request.user.is_authenticated %}
+                <a href="{% url 'accounts:login' %}" class="nav-logout-btn">Login</a>
+                <a href="{% url 'accounts:signup' %}" class="auth-btn-primary auth-btn-signup-nav">Sign up</a>
+            {% else %}
+                <span class="user-profile-badge">{{ request.user.username }}</span>
+                <form action="{% url 'accounts:logout' %}" method="post" class="nav-logout-form">
+                    {% csrf_token %}
+                    <button type="submit" class="nav-logout-btn">Logout</button>
+                </form>
+            {% endif %}
+        </div>
+    </header>
+    {% endblock %}
+
+    {% if messages %}
+    <div class="flash-messages" role="status" aria-live="polite">
+        {% for message in messages %}
+            <p class="flash-message flash-message--{{ message.tags }}">{{ message }}</p>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% block content %}{% endblock %}
+
+    {% block footer %}{% endblock %}
+
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

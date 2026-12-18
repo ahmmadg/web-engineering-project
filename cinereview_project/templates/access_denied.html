@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Access Denied | CineReview{% endblock %}
+{% block body_class %}auth-wrapper{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/auth.css' %}">
+{% endblock %}
+
+{% block navbar %}{% endblock %}
+
+{% block content %}
+<main class="auth-container">
+    <section class="auth-card access-denied-card" aria-labelledby="access-denied-heading">
+        <div class="auth-panel access-denied-content">
+            <header class="auth-header">
+                <h1 id="access-denied-heading">Access denied</h1>
+                <p>Your account does not have permission to view this page.</p>
+            </header>
+
+            {% if request.user.is_authenticated %}
+                <p class="auth-form-message">
+                    Signed in as <strong>{{ request.user.username }}</strong> ({{ request.user.get_role_display }}).
+                </p>
+                <form action="{% url 'accounts:logout' %}" method="post" style="width: 100%;">
+                    {% csrf_token %}
+                    <button type="submit" class="auth-btn-primary">Sign in with another account</button>
+                </form>
+                <a class="access-denied-home" href="{{ request.user.get_role_home }}">Return to your dashboard</a>
+            {% else %}
+                <a class="auth-btn-primary" href="{% url 'accounts:login' %}">Sign in</a>
+            {% endif %}
+
+            <a class="access-denied-home" href="{% url 'home' %}">Return to CineReview home</a>
+        </div>
+    </section>
+</main>
+{% endblock %}

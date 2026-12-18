@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+{% load static cinereview_tags %}
+
+{% block title %}CineReview — Movie Reviews{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/movies.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/home.css' %}">
+{% endblock %}
+
+{% block content %}
+<main>
+    <section class="hero" style="background: linear-gradient(to right, rgba(14, 14, 16, 0.94) 0%, rgba(20, 20, 24, 0.88) 50%, rgba(140, 24, 24, 0.55) 100%), url('{% static 'images/hero-cinema.jfif' %}') center/cover no-repeat;">
+        <div class="hero-content">
+            <div class="hero-tagline-badge">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                </svg>
+                <span>Community-Powered Cinema Critic</span>
+            </div>
+            <h1>Discover, Review &amp; Debate the Movies You Love</h1>
+            <div class="hero-actions">
+                {% nav_url 'movies:movies_list|movies:movie_list' '/movies/' as movies_href %}
+                <a href="{{ movies_href }}" class="btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none;">
+                    <span>Browse All Movies</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                        <polyline points="12 5 19 12 12 19"></polyline>
+                    </svg>
+                </a>
+                {% if not request.user.is_authenticated %}
+                <a href="{% url 'accounts:signup' %}" style="color: #cccccc; font-size: 0.9rem; font-weight: 600; padding: 0.6rem 1rem; border: 1px solid #333333; border-radius: 999px; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;">
+                    <span>Create Account</span>
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+
+    <section class="movie-section" aria-labelledby="catalog-heading">
+        <div class="section-header">
+            <div class="section-title-wrap">
+                <h2 id="catalog-heading">Our Movie Catalog</h2>
+                <p class="section-subtitle">Explore movies stored directly in the CineReview database</p>
+            </div>
+            {% nav_url 'movies:movies_list|movies:movie_list' '/movies/' as catalog_href %}
+            <a href="{{ catalog_href }}" class="see-all">
+                <span id="home-catalog-count">
+                    View Full Catalog ({{ total_movies_count }} {{ total_movies_count|pluralize:"Title,Titles" }})
+                </span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <polyline points="9 18 15 12 9 6"></polyline>
+                </svg>
+            </a>
+        </div>
+
+        {% if movies %}
+        <div class="catalog-grid" id="home-catalog-grid" aria-label="Movie Catalog List">
+            {% for movie in movies %}
+            <article class="catalog-card">
+                <div class="card-poster-wrapper">
+                    <span class="poster-badge-id">ID: {{ movie.id }}</span>
+                    <span class="poster-badge-year">{{ movie.release_year }}</span>
+                    <a href="{{ movie.detail_url }}" aria-label="View {{ movie.title }} details">
+                        <div class="poster-fallback">
+                            <span class="poster-fallback__director">{{ movie.director }}</span>
+                            <span class="poster-fallback__title">{{ movie.title }}</span>
+                            <span class="poster-fallback__meta">{{ movie.genre }} &bull; {{ movie.release_year }}</span>
+                        </div>
+                    </a>
+                </div>
+
+                <div class="card-content">
+                    <h3 class="card-title">
+                        <a href="{{ movie.detail_url }}">{{ movie.title }}</a>
+                    </h3>
+                    <p class="card-director">Director: <strong>{{ movie.director }}</strong></p>
+                    <div class="genre-badges-row">
+                        <span class="genre-tag genre-{{ movie.genre|slugify }}">{{ movie.genre }}</span>
+                    </div>
+                    <div class="card-rating-row">
+                        <div class="star-score">
+                            <span class="stars-visual" aria-hidden="true">&#9733;</span>
+                            <span>
+                                {% if movie.avg_rating %}
+                                    {{ movie.avg_rating|floatformat:1 }} / 5.0
+                                {% else %}
+                                    No ratings yet
+                                {% endif %}
+                            </span>
+                        </div>
+                        <span class="review-tally">{{ movie.review_count }} {{ movie.review_count|pluralize:"review,reviews" }}</span>
+                    </div>
+                    <a href="{{ movie.detail_url }}" class="card-action-btn">View Movie &amp; Reviews &rarr;</a>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div id="home-empty-state" style="background:#1a1a1a;border:1px dashed #333;border-radius:12px;padding:2.5rem 1.5rem;text-align:center;color:#aaa;">
+            <p style="margin-bottom:0.8rem;font-size:1rem;color:#fff;font-weight:600;">No movies in the catalog yet.</p>
+            <p style="font-size:0.9rem;">Sign in as an Administrator to add movies, or check back once movies are registered.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="promo-section" aria-labelledby="promo-heading">
+        <div class="promo-content">
+            <h2 id="promo-heading">Some scenes stay with you.<br>So do our critiques.</h2>
+            <p>Read, debate, and share your perspective &mdash; because every cinematic masterpiece deserves a great conversation.</p>
+            <div class="promo-actions" id="homepage-role-actions">
+                {% if not request.user.is_authenticated %}
+                    <a id="homepage-primary-link" href="{% url 'accounts:signup' %}" class="btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none;">
+                        <span>Join CineReview &mdash; Sign Up Free</span>
+                    </a>
+                    <a id="homepage-secondary-link" href="{% url 'accounts:login' %}" style="color: #cccccc; font-size: 0.9rem; font-weight: 600; padding: 0.75rem 1.4rem; border: 1px solid #444444; border-radius: 999px; text-decoration: none; display: inline-flex; align-items: center; gap: 0.4rem;">
+                        <span>Log In</span>
+                    </a>
+                {% elif request.user.role == 'super_admin' %}
+                    <a id="homepage-primary-link" href="{% url 'accounts:super_dashboard' %}" class="btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none;">
+                        <span>Super Admin Dashboard</span>
+                    </a>
+                {% elif request.user.role == 'admin' %}
+                    {% nav_url 'movies:manage_movies|movies:admin_movies' '/movies/admin/' as admin_home_href %}
+                    <a id="homepage-primary-link" href="{{ admin_home_href }}" class="btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none;">
+                        <span>Manage Movies</span>
+                    </a>
+                {% else %}
+                    {% nav_url 'movies:movies_list|movies:movie_list' '/movies/' as user_home_href %}
+                    <a id="homepage-primary-link" href="{{ user_home_href }}" class="btn-primary" style="display: inline-flex; align-items: center; gap: 0.5rem; text-decoration: none;">
+                        <span>Go to Movies</span>
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+</main>
+{% endblock %}
+
+{% block footer %}
+<footer class="footer">
+    <div class="footer-top">
+        <div class="footer-left">
+            <h2>Great MOVIES deserve<br>great conversations!</h2>
+            <p>Read our expert reviews. Join the community. Let the silver screen ignite your imagination.<br>Because moments on screen become discussions off screen.</p>
+        </div>
+        <div class="footer-links">
+            <div class="link-column">
+                <h4>Categories</h4>
+                <ul>
+                    {% nav_url 'movies:movies_list|movies:movie_list' '/movies/' as footer_movies_href %}
+                    <li><a href="{{ footer_movies_href }}?genre=Action">Action &amp; Adventure</a></li>
+                    <li><a href="{{ footer_movies_href }}?genre=Sci-Fi">Sci-Fi &amp; Fantasy</a></li>
+                    <li><a href="{{ footer_movies_href }}?genre=Drama">Drama</a></li>
+                    <li><a href="{{ footer_movies_href }}?genre=Crime">Crime &amp; Thriller</a></li>
+                </ul>
+            </div>
+            <div class="link-column">
+                <h4>Community</h4>
+                <ul>
+                    {% nav_url 'reviews:my_reviews' '/reviews/my/' as footer_my_reviews_href %}
+                    <li><a href="{{ footer_movies_href }}">Movie Catalog</a></li>
+                    <li><a href="{{ footer_my_reviews_href }}">My Reviews</a></li>
+                    <li><a href="{% url 'accounts:login' %}">Sign In</a></li>
+                    <li><a href="{% url 'accounts:signup' %}">Sign Up</a></li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</footer>
+{% endblock %}
