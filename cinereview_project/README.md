@@ -73,8 +73,19 @@ You can override these via environment variables before running the seed command
     ```
 - **Failure Handling:** Displays the server error message inline (or a graceful fallback notice on network errors). Server-side validation in `SignUpForm` remains authoritative on form submit.
 
+### AJAX #4 — Instant Movie Delete & Admin Role Management (Member 4)
+
+- **Endpoints:**
+  - `POST /movies/admin/<movie_id>/delete/` (roles: `admin`, `super_admin`) — deletes the movie (ORM cascades all reviews) and returns `remaining_count` & `deleted_reviews_count`.
+  - `POST /movies/manage-admins/<user_id>/promote/` (role: `super_admin`) — promotes a standard `user` to `admin`.
+  - `POST /movies/manage-admins/<user_id>/demote/` (role: `super_admin`) — demotes a regular `admin` to `user`.
+  - `POST /movies/manage-admins/<user_id>/delete/` (role: `super_admin`) — deletes a regular `admin` (movies kept via `created_by = SET_NULL`).
+- **Client Scripts:** `static/js/dialog.js` (reusable native `<dialog>` confirmation modal) and `static/js/admin-movies.js` (plain `fetch()` with `Accept: application/json` and `X-CSRFToken`).
+- **DOM Update:** Removes/moves the affected table row and updates count badges & empty states without reloading the page.
+- **Failure Handling:** Returns `401`/`403`/`404`/`400` JSON `{"ok": false, "error": "..."}` and displays an inline error alert banner.
+
 ## Running Tests
 
 ```powershell
-python manage.py test accounts
+python manage.py test accounts movies
 ```

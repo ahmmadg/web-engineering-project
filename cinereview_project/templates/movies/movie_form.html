@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if is_edit %}Edit Movie{% else %}Add New Movie{% endif %} | Admin | CineReview{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/reviews.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/admin.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="adm-container" data-page="movie-form">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{% url 'movies:admin_dashboard' %}">Dashboard</a>
+        <span class="separator">/</span>
+        <a href="{% url 'movies:manage_movies' %}">Manage Movies</a>
+        <span class="separator">/</span>
+        <span class="current">{% if is_edit %}Edit Movie (#{{ movie.id }}){% else %}Add New Movie{% endif %}</span>
+    </nav>
+
+    <header class="rv-page-header">
+        <div>
+            <h1>{% if is_edit %}Edit Movie: {{ movie.title }}{% else %}Add New Movie{% endif %}</h1>
+            <p>{% if is_edit %}Modify movie metadata and save changes to the database.{% else %}Register a new cinematic title into the CineReview database.{% endif %}</p>
+        </div>
+        <div style="display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap;">
+            <div class="rv-header-tag">
+                <span>{% if is_edit %}Editing Record #{{ movie.id }}{% else %}Add Movie Mode{% endif %}</span>
+            </div>
+            {% if is_edit and detail_url %}
+                <a href="{{ detail_url }}" class="btn btn--secondary btn--sm">View Live Page &rarr;</a>
+            {% endif %}
+        </div>
+    </header>
+
+    {% if form.non_field_errors %}
+    <div class="adm-message-slot" role="alert">
+        <div class="alert alert--danger">
+            {% for error in form.non_field_errors %}
+                <p>{{ error }}</p>
+            {% endfor %}
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="adm-form-layout">
+        <div class="adm-form-card">
+            <h2 class="adm-card-title">{% if is_edit %}Edit Record Details{% else %}Movie Catalog Registration Form{% endif %}</h2>
+
+            <form class="adm-form" method="post" action="{% if is_edit %}{% url 'movies:edit_movie' movie.id %}{% else %}{% url 'movies:add_movie' %}{% endif %}">
+                {% csrf_token %}
+
+                <div class="adm-form-row-2">
+                    <div class="adm-field">
+                        <label class="adm-label" for="movie-id">
+                            Movie ID <small style="color: #888;">({% if is_edit %}Read-only{% else %}Auto-generated{% endif %})</small>
+                        </label>
+                        <input type="text" id="movie-id" value="{% if is_edit %}#{{ movie.id }}{% endif %}" placeholder="Assigned automatically on save" readonly class="adm-control">
+                        <span class="adm-hint">System-assigned sequential database ID</span>
+                    </div>
+
+                    <div class="adm-field">
+                        <label class="adm-label" for="{{ form.release_year.id_for_label }}">
+                            Release Year <span class="adm-required" title="Required field">*</span>
+                        </label>
+                        {{ form.release_year }}
+                        <span class="adm-hint">Valid range: 1888 &ndash; {{ max_year }}</span>
+                        {% for error in form.release_year.errors %}
+                            <span class="adm-field-error" role="alert">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="adm-field">
+                    <label class="adm-label" for="{{ form.title.id_for_label }}">
+                        Movie Title <span class="adm-required" title="Required field">*</span>
+                    </label>
+                    {{ form.title }}
+                    {% for error in form.title.errors %}
+                        <span class="adm-field-error" role="alert">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="adm-form-row-2">
+                    <div class="adm-field">
+                        <label class="adm-label" for="{{ form.genre.id_for_label }}">
+                            Primary Genre <span class="adm-required" title="Required field">*</span>
+                        </label>
+                        {{ form.genre }}
+                        {% for error in form.genre.errors %}
+                            <span class="adm-field-error" role="alert">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+
+                    <div class="adm-field">
+                        <label class="adm-label" for="{{ form.director.id_for_label }}">
+                            Director <span class="adm-required" title="Required field">*</span>
+                        </label>
+                        {{ form.director }}
+                        <span class="adm-hint">Letters, spaces, dots, and hyphens only</span>
+                        {% for error in form.director.errors %}
+                            <span class="adm-field-error" role="alert">{{ error }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <div class="adm-field">
+                    <label class="adm-label" for="{{ form.description.id_for_label }}">
+                        Synopsis / Description <span class="adm-required" title="Required field">*</span>
+                    </label>
+                    {{ form.description }}
+                    <span class="adm-hint">20 to 1000 characters</span>
+                    {% for error in form.description.errors %}
+                        <span class="adm-field-error" role="alert">{{ error }}</span>
+                    {% endfor %}
+                </div>
+
+                <div class="adm-actions-row">
+                    <a href="{% url 'movies:manage_movies' %}" class="btn btn--secondary">Cancel</a>
+                    <div class="adm-spacer"></div>
+                    {% if is_edit %}
+                        <button type="submit" form="delete-movie-form" class="btn btn--danger js-open-edit-delete" data-movie-title="{{ movie.title }}" data-movie-year="{{ movie.release_year }}" data-review-count="{{ review_count|default:0 }}">Delete Movie</button>
+                        <button type="submit" class="btn btn--primary">Save Record Changes</button>
+                    {% else %}
+                        <button type="reset" class="btn btn--secondary">Reset Form</button>
+                        <button type="submit" class="btn btn--primary">Add Movie to Catalog</button>
+                    {% endif %}
+                </div>
+            </form>
+
+            {% if is_edit %}
+            <form id="delete-movie-form" action="{% url 'movies:delete_movie' movie.id %}" method="post" hidden>
+                {% csrf_token %}
+            </form>
+            {% endif %}
+        </div>
+
+        <aside class="adm-side-card" aria-label="Catalog guidelines">
+            <h2 class="adm-card-title">{% if is_edit %}Record Preview{% else %}Catalog Guidelines{% endif %}</h2>
+            {% if is_edit %}
+            <div class="adm-poster-preview-box">
+                <div class="poster-display">
+                    <span>{{ movie.title }}</span>
+                    <small style="font-size: 0.55rem; color: #ff8585; margin-top: 2px;">{{ movie.release_year }} &bull; {{ movie.genre }}</small>
+                </div>
+            </div>
+            {% endif %}
+            <ul class="adm-tips-list">
+                <li>
+                    <span class="adm-tip-bullet">1</span>
+                    <div><strong>Unique Movie ID:</strong> Assigned automatically by the database.</div>
+                </li>
+                <li>
+                    <span class="adm-tip-bullet">2</span>
+                    <div><strong>No Duplicates:</strong> Two movies cannot share the same title and release year (case-insensitive).</div>
+                </li>
+                <li>
+                    <span class="adm-tip-bullet">3</span>
+                    <div><strong>Director Format:</strong> Letters, spaces, dots, and hyphens only.</div>
+                </li>
+                <li>
+                    <span class="adm-tip-bullet">4</span>
+                    <div><strong>Description Length:</strong> Must be between 20 and 1000 characters.</div>
+                </li>
+            </ul>
+            <div style="margin-top: 1.8rem; padding-top: 1.2rem; border-top: 1px solid #282828;">
+                <a href="{% url 'movies:manage_movies' %}" class="btn btn--secondary btn--sm" style="width: 100%; text-align: center;">&larr; Back to Movies List</a>
+            </div>
+        </aside>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/admin-movies.js' %}"></script>
+{% endblock %}
