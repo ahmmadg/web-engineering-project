@@ -1,0 +1,106 @@
+{% extends 'base.html' %}
+{% load static cinereview_tags %}
+
+{% block title %}Super Admin Dashboard | CineReview{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/reviews.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/admin.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="adm-container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{% url 'home' %}">Home</a>
+        <span class="separator">/</span>
+        <span class="current">Super Admin Dashboard</span>
+    </nav>
+
+    <section aria-labelledby="system-overview-heading">
+        <div class="adm-section-header">
+            <h2 id="system-overview-heading">System Overview</h2>
+            <span>Live account and content totals from the database</span>
+        </div>
+
+        <div class="adm-kpi-grid">
+            <article class="adm-kpi-card adm-kpi-card--users">
+                <div class="adm-kpi-header">
+                    <span class="adm-kpi-label">Users</span>
+                    <span class="adm-kpi-icon" aria-hidden="true">U</span>
+                </div>
+                <span class="adm-kpi-number" id="users-count">{{ users_count }}</span>
+                <div class="adm-kpi-footer">Registered user accounts</div>
+            </article>
+
+            <article class="adm-kpi-card adm-kpi-card--admins">
+                <div class="adm-kpi-header">
+                    <span class="adm-kpi-label">Admins</span>
+                    <span class="adm-kpi-icon" aria-hidden="true">A</span>
+                </div>
+                <span class="adm-kpi-number" id="admins-count">{{ admins_count }}</span>
+                <div class="adm-kpi-footer">Includes super-admin accounts</div>
+            </article>
+
+            <article class="adm-kpi-card adm-kpi-card--movies">
+                <div class="adm-kpi-header">
+                    <span class="adm-kpi-label">Movies</span>
+                    <span class="adm-kpi-icon" aria-hidden="true">M</span>
+                </div>
+                <span class="adm-kpi-number" id="movies-count">{{ movies_count }}</span>
+                <div class="adm-kpi-footer">Movies in the catalog</div>
+            </article>
+
+            <article class="adm-kpi-card adm-kpi-card--pending">
+                <div class="adm-kpi-header">
+                    <span class="adm-kpi-label">Pending Reviews</span>
+                    <span class="adm-kpi-icon" aria-hidden="true">P</span>
+                </div>
+                <span class="adm-kpi-number" id="pending-reviews-count">{{ pending_reviews_count }}</span>
+                <div class="adm-kpi-footer">Awaiting moderation</div>
+            </article>
+
+            <article class="adm-kpi-card adm-kpi-card--approved">
+                <div class="adm-kpi-header">
+                    <span class="adm-kpi-label">Approved Reviews</span>
+                    <span class="adm-kpi-icon" aria-hidden="true">OK</span>
+                </div>
+                <span class="adm-kpi-number" id="approved-reviews-count">{{ approved_reviews_count }}</span>
+                <div class="adm-kpi-footer">Published reviews</div>
+            </article>
+
+            <article class="adm-kpi-card adm-kpi-card--rejected">
+                <div class="adm-kpi-header">
+                    <span class="adm-kpi-label">Rejected Reviews</span>
+                    <span class="adm-kpi-icon" aria-hidden="true">R</span>
+                </div>
+                <span class="adm-kpi-number" id="rejected-reviews-count">{{ rejected_reviews_count }}</span>
+                <div class="adm-kpi-footer">Reviews declined by moderators</div>
+            </article>
+        </div>
+
+        <div class="adm-quick-links">
+            {% nav_url 'movies:manage_users' '/movies/manage-users/' as manage_users_href %}
+            {% nav_url 'movies:manage_admins' '/movies/manage-admins/' as manage_admins_href %}
+            {% nav_url 'reviews:manage_reviews' '/reviews/manage/' as manage_reviews_href %}
+            {% nav_url 'movies:manage_movies|movies:admin_movies' '/movies/admin/' as manage_movies_href %}
+
+            <a class="adm-quick-link" href="{{ manage_users_href }}">
+                <strong>Manage Users</strong>
+                <span>List, filter, and remove standard user accounts.</span>
+            </a>
+            <a class="adm-quick-link" href="{{ manage_admins_href }}">
+                <strong>Manage Admins</strong>
+                <span>Promote users, demote admins, or delete admin accounts.</span>
+            </a>
+            <a class="adm-quick-link" href="{{ manage_reviews_href }}">
+                <strong>Moderate Reviews</strong>
+                <span>Approve, reject with notes, or delete community reviews.</span>
+            </a>
+            <a class="adm-quick-link" href="{{ manage_movies_href }}">
+                <strong>Manage Movies</strong>
+                <span>Add, edit, or remove movies in the catalog.</span>
+            </a>
+        </div>
+    </section>
+</main>
+{% endblock %}

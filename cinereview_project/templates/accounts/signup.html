@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Sign Up | CineReview{% endblock %}
+{% block body_class %}auth-wrapper{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/auth.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/signup.css' %}">
+{% endblock %}
+
+{% block navbar %}{% endblock %}
+
+{% block content %}
+<main class="auth-container">
+    <div class="auth-card">
+        <section class="auth-panel" aria-labelledby="signup-heading">
+            <a href="{% url 'home' %}" class="auth-back-link" title="Return to home page">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                    <polyline points="12 19 5 12 12 5"></polyline>
+                </svg>
+                <span>Back to CineReview</span>
+            </a>
+
+            <div class="auth-header">
+                <h1 id="signup-heading">Create Account</h1>
+                <p>Already have an account? <a href="{% url 'accounts:login' %}">Log in here</a></p>
+            </div>
+
+            <form class="auth-form" id="signup-form" action="{% url 'accounts:signup' %}" method="post" novalidate>
+                {% csrf_token %}
+
+                <div class="auth-field">
+                    <label for="username">Username</label>
+                    {{ form.username }}
+                    <p id="username-error" class="auth-form-message" role="alert" {% if not form.username.errors %}hidden{% endif %}>
+                        {% for error in form.username.errors %}{{ error }}{% if not forloop.last %} {% endif %}{% endfor %}
+                    </p>
+                </div>
+
+                <div class="auth-field">
+                    <label for="email">Email Address</label>
+                    {{ form.email }}
+                    <p id="email-error" class="auth-form-message" role="alert" {% if not form.email.errors %}hidden{% endif %}>
+                        {% for error in form.email.errors %}{{ error }}{% if not forloop.last %} {% endif %}{% endfor %}
+                    </p>
+                </div>
+
+                <div class="row">
+                    <div class="auth-field">
+                        <label for="password">Password</label>
+                        {{ form.password }}
+                        {% if form.password.errors %}
+                            <p id="password-error" class="auth-form-message" role="alert">
+                                {% for error in form.password.errors %}{{ error }}{% if not forloop.last %} {% endif %}{% endfor %}
+                            </p>
+                        {% endif %}
+                    </div>
+                    <div class="auth-field">
+                        <label for="confirm_password">Confirm Password</label>
+                        {{ form.confirm_password }}
+                        <p id="password-match-error" class="auth-form-message" role="alert" {% if not form.confirm_password.errors %}hidden{% endif %}>
+                            {% for error in form.confirm_password.errors %}{{ error }}{% if not forloop.last %} {% endif %}{% endfor %}
+                        </p>
+                    </div>
+                    <ul id="password-constraints" class="password-constraints" aria-live="polite">
+                        <li class="password-constraint is-unmet" data-constraint="length">
+                            <span class="constraint-icon" aria-hidden="true">&#10007;</span>
+                            <span>At least 8 characters</span>
+                        </li>
+                        <li class="password-constraint is-unmet" data-constraint="lowercase">
+                            <span class="constraint-icon" aria-hidden="true">&#10007;</span>
+                            <span>One lowercase letter (a-z)</span>
+                        </li>
+                        <li class="password-constraint is-unmet" data-constraint="uppercase">
+                            <span class="constraint-icon" aria-hidden="true">&#10007;</span>
+                            <span>One uppercase letter (A-Z)</span>
+                        </li>
+                        <li class="password-constraint is-unmet" data-constraint="number">
+                            <span class="constraint-icon" aria-hidden="true">&#10007;</span>
+                            <span>One number (0-9)</span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div class="auth-field">
+                    <label for="role">Account role</label>
+                    {{ form.role }}
+                    {% if form.role.errors %}
+                        <p class="auth-form-message" role="alert">
+                            {% for error in form.role.errors %}{{ error }}{% if not forloop.last %} {% endif %}{% endfor %}
+                        </p>
+                    {% endif %}
+                </div>
+
+                {% if form.non_field_errors %}
+                    {% for error in form.non_field_errors %}
+                        <p id="signup-message" class="auth-form-message" role="alert">{{ error }}</p>
+                    {% endfor %}
+                {% else %}
+                    <p id="signup-message" class="auth-form-message" role="alert" hidden></p>
+                {% endif %}
+
+                <label class="auth-checkbox-group">
+                    {{ form.terms }}
+                    <span>I agree to the Terms &amp; Conditions</span>
+                </label>
+                {% if form.terms.errors %}
+                    <p class="auth-form-message" role="alert">
+                        {% for error in form.terms.errors %}{{ error }}{% if not forloop.last %} {% endif %}{% endfor %}
+                    </p>
+                {% endif %}
+
+                <button type="submit" class="auth-btn-primary">Create CineReview Account</button>
+            </form>
+        </section>
+
+        <aside class="auth-hero" aria-hidden="true">
+            <img class="auth-hero-img" src="{% static 'images/hero-cinema.jfif' %}" alt="Cinema theater backdrop">
+            <div class="auth-hero-overlay"></div>
+        </aside>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/signup-check.js' %}"></script>
+{% endblock %}
