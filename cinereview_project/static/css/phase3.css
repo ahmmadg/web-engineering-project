@@ -1,0 +1,155 @@
+/* ==========================================================================
+   CineReview Phase 3 — Minimal Django Integration Styles
+   Keeps Phase 1/2 CSS intact with zero external UI libraries.
+   ========================================================================== */
+
+.navbar .nav-logout-form {
+    display: inline-flex;
+    margin: 0;
+}
+
+.navbar .nav-logout-btn {
+    background: transparent;
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.85rem;
+}
+
+.auth-btn-signup-nav {
+    padding: 0.45rem 1.1rem;
+    font-size: 0.85rem;
+    height: auto;
+    margin-top: 0;
+    font-weight: 700;
+    border-radius: 999px;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: auto;
+}
+
+.auth-form-message--success {
+    border-color: rgba(110, 231, 183, 0.45);
+    background: rgba(16, 185, 129, 0.12);
+    color: #6ee7b7;
+}
+
+.auth-form-message--checking {
+    border-color: rgba(164, 200, 225, 0.35);
+    background: rgba(164, 200, 225, 0.08);
+    color: #a4c8e1;
+}
+
+.field-error-list {
+    list-style: none;
+    margin: 0.25rem 0 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.flash-messages {
+    max-width: 1200px;
+    margin: 1rem auto 0;
+    padding: 0 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.flash-message {
+    padding: 0.75rem 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    background: #1a1a1a;
+    color: #ffffff;
+}
+
+.flash-message--success {
+    border-color: rgba(110, 231, 183, 0.45);
+    background: rgba(16, 185, 129, 0.12);
+    color: #6ee7b7;
+}
+
+.flash-message--error {
+    border-color: rgba(229, 71, 71, 0.45);
+    background: rgba(229, 71, 71, 0.12);
+    color: #ffc2c2;
+}
+
+.flash-message--warning {
+    border-color: rgba(229, 141, 71, 0.45);
+    background: rgba(229, 141, 71, 0.12);
+    color: #ffd3ad;
+}
+
+.poster-fallback {
+    width: 100%;
+    height: 100%;
+    min-height: 280px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 1.5rem 1rem;
+    text-align: center;
+    background: linear-gradient(145deg, #141c2b 0%, #090b10 100%);
+    color: #ffffff;
+}
+
+.poster-fallback__director {
+    font-size: 0.72rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #cbd5e1;
+    margin-bottom: auto;
+}
+
+.poster-fallback__title {
+    font-size: 1.1rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    margin-bottom: 0.35rem;
+}
+
+.poster-fallback__meta {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent-primary, #e58d47);
+}
+
+.adm-quick-links {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+}
+
+.adm-quick-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1.2rem 1.35rem;
+    background: #161920;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    text-decoration: none;
+    color: #ffffff;
+    transition: border-color 0.2s ease, transform 0.15s ease;
+}
+
+.adm-quick-link:hover {
+    border-color: var(--accent-secondary, #e54747);
+    transform: translateY(-2px);
+}
+
+.adm-quick-link span {
+    color: var(--text-dim, #aaaaaa);
+    font-size: 0.84rem;
+}
