@@ -81,11 +81,17 @@ def signup_view(request):
     if request.method == 'POST':
         form = SignUpForm(request.POST)
         if form.is_valid():
-            form.save()
-            messages.success(
-                request,
-                'Account created successfully. Please log in with your new credentials.',
-            )
+            new_user = form.save()
+            if new_user.admin_request_status == User.AdminRequestStatus.PENDING:
+                messages.info(
+                    request,
+                    'Account created with User access. Your Administrator request is pending Super Admin approval.',
+                )
+            else:
+                messages.success(
+                    request,
+                    'Account created successfully. Please log in with your new credentials.',
+                )
             return redirect('accounts:login')
     else:
         form = SignUpForm()
@@ -148,6 +154,10 @@ def super_dashboard_view(request):
     admins_count = User.objects.filter(
         role__in=[User.Role.ADMIN, User.Role.SUPER_ADMIN]
     ).count()
+    pending_admin_requests_count = User.objects.filter(
+        role=User.Role.USER,
+        admin_request_status=User.AdminRequestStatus.PENDING,
+    ).count()
 
     Movie = _get_optional_model('movies', 'Movie')
     Review = _get_optional_model('reviews', 'Review')
@@ -169,6 +179,7 @@ def super_dashboard_view(request):
         {
             'users_count': users_count,
             'admins_count': admins_count,
+            'pending_admin_requests_count': pending_admin_requests_count,
             'movies_count': movies_count,
             'pending_reviews_count': pending_reviews_count,
             'approved_reviews_count': approved_reviews_count,

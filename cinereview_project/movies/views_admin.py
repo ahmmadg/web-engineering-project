@@ -254,18 +254,107 @@ def delete_movie_view(request, movie_id):
 @role_required(['super_admin'])
 @require_GET
 def manage_admins_view(request):
-    """Super Admin view listing regular admins and standard users."""
+    """Super Admin view listing pending admin requests, regular admins, and standard users."""
+    pending_requests = list(
+        User.objects.filter(
+            role=User.Role.USER,
+            admin_request_status=User.AdminRequestStatus.PENDING,
+        ).order_by('id')
+    )
     admins = list(User.objects.filter(role=User.Role.ADMIN).order_by('id'))
-    standard_users = list(User.objects.filter(role=User.Role.USER).order_by('id'))
+    standard_users = list(
+        User.objects.filter(role=User.Role.USER)
+        .exclude(admin_request_status=User.AdminRequestStatus.PENDING)
+        .order_by('id')
+    )
 
     return render(
         request,
         'movies/manage_admins.html',
         {
+            'pending_requests': pending_requests,
+            'pending_requests_count': len(pending_requests),
             'admins': admins,
             'standard_users': standard_users,
             'admins_count': len(admins),
             'users_count': len(standard_users),
+        },
+    )
+
+
+@role_required(['super_admin'])
+@require_POST
+def approve_admin_request_view(request, user_id):
+    """AJAX #4 & POST fallback: Approve a pending Administrator request."""
+    target = User.objects.filter(pk=user_id).first()
+    if target is None:
+        return _admin_role_response(request, False, 'User account not found.', 404)
+
+    if (
+        target.role != User.Role.USER
+        or target.admin_request_status != User.AdminRequestStatus.PENDING
+    ):
+        return _admin_role_response(
+            request,
+            False,
+            'This account does not have a pending Administrator request.',
+            400,
+        )
+
+    target.role = User.Role.ADMIN
+    target.admin_request_status = User.AdminRequestStatus.APPROVED
+    target.save(update_fields=['role', 'admin_request_status'])
+    return _admin_role_response(
+        request,
+        True,
+        f'Approved Administrator request for "{target.username}".',
+        200,
+        extra={
+            'user': {
+                'id': target.id,
+                'username': target.username,
+                'email': target.email,
+                'role': target.role,
+                'admin_request_status': target.admin_request_status,
+            }
+        },
+    )
+
+
+@role_required(['super_admin'])
+@require_POST
+def reject_admin_request_view(request, user_id):
+    """AJAX #4 & POST fallback: Reject a pending Administrator request."""
+    target = User.objects.filter(pk=user_id).first()
+    if target is None:
+        return _admin_role_response(request, False, 'User account not found.', 404)
+
+    if (
+        target.role != User.Role.USER
+        or target.admin_request_status != User.AdminRequestStatus.PENDING
+    ):
+        return _admin_role_response(
+            request,
+            False,
+            'This account does not have a pending Administrator request.',
+            400,
+        )
+
+    target.admin_request_status = User.AdminRequestStatus.REJECTED
+    target.save(update_fields=['admin_request_status'])
+    return _admin_role_response(
+        request,
+        True,
+        f'Rejected Administrator request for "{target.username}". Account remains a standard User.',
+        200,
+        extra={
+            'user': {
+                'id': target.id,
+                'username': target.username,
+                'email': target.email,
+                'role': target.role,
+                'admin_request_status': target.admin_request_status,
+            }
         },
     )
 
@@ -287,7 +376,8 @@ def promote_user_view(request, user_id):
         )
 
     target.role = User.Role.ADMIN
-    target.save(update_fields=['role'])
+    target.admin_request_status = User.AdminRequestStatus.APPROVED
+    target.save(update_fields=['role', 'admin_request_status'])
     return _admin_role_response(
         request,
         True,
@@ -321,7 +411,8 @@ def demote_admin_view(request, user_id):
         )
 
     target.role = User.Role.USER
-    target.save(update_fields=['role'])
+    target.admin_request_status = User.AdminRequestStatus.NONE
+    target.save(update_fields=['role', 'admin_request_status'])
     return _admin_role_response(
         request,
         True,
@@ -374,8 +465,16 @@ def _admin_role_response(request, ok, message, status=200, extra=None):
         payload = {'ok': ok}
         if ok:
             payload['message'] = message
+            payload['pending_requests_count'] = User.objects.filter(
+                role=User.Role.USER,
+                admin_request_status=User.AdminRequestStatus.PENDING,
+            ).count()
             payload['admins_count'] = User.objects.filter(role=User.Role.ADMIN).count()
-            payload['users_count'] = User.objects.filter(role=User.Role.USER).count()
+            payload['users_count'] = (
+                User.objects.filter(role=User.Role.USER)
+                .exclude(admin_request_status=User.AdminRequestStatus.PENDING)
+                .count()
+            )
             if extra:
                 payload.update(extra)
         else:

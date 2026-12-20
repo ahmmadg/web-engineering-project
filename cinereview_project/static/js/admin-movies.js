@@ -270,14 +270,20 @@ function initManageAdmins() {
             const row = form.closest('tr');
             if (row) row.remove();
 
-            if (action === 'promote' && data.user) {
+            if ((action === 'promote' || action === 'approve-request') && data.user) {
                 document.getElementById('admins-table-body')?.appendChild(createAdminRow(data.user, csrfToken));
-            } else if (action === 'demote' && data.user) {
+            } else if ((action === 'demote' || action === 'reject-request') && data.user) {
                 document.getElementById('users-table-body')?.appendChild(createUserRow(data.user, csrfToken));
             }
 
+            toggleTableVisibility('pending-table-body', 'pending-table-wrapper', 'pending-empty-state');
             toggleTableVisibility('admins-table-body', 'admins-table-wrapper', 'admins-empty-state');
             toggleTableVisibility('users-table-body', 'users-table-wrapper', 'users-empty-state');
+
+            const pendingCountEl = document.getElementById('pending-requests-count-text');
+            if (pendingCountEl && typeof data.pending_requests_count === 'number') {
+                pendingCountEl.textContent = `${data.pending_requests_count} Pending Request${data.pending_requests_count === 1 ? '' : 's'}`;
+            }
 
             const countEl = document.getElementById('admins-count-text');
             if (countEl && typeof data.admins_count === 'number') {
@@ -296,13 +302,23 @@ function initManageAdmins() {
 
         event.preventDefault();
         const action = form.dataset.action;
-        const username = form.dataset.username || 'this admin';
+        const username = form.dataset.username || 'this user';
 
         if (action === 'delete') {
             confirmDialog({
                 title: 'Delete Administrator',
                 message: `Are you sure you want to delete administrator "${username}"? Movies created by this admin will stay in the database.`,
                 confirmLabel: 'Delete Admin',
+                onConfirm: () => executeRoleAction(form, action)
+            });
+            return;
+        }
+
+        if (action === 'reject-request') {
+            confirmDialog({
+                title: 'Reject Admin Request',
+                message: `Reject Administrator request for "${username}"? They will keep their standard User account.`,
+                confirmLabel: 'Reject Request',
                 onConfirm: () => executeRoleAction(form, action)
             });
             return;

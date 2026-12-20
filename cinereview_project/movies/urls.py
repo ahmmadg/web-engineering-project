@@ -14,8 +14,10 @@ urlpatterns = [
     path('admin/<int:movie_id>/edit/', views_admin.edit_movie_view, name='edit_movie'),
     path('admin/<int:movie_id>/delete/', views_admin.delete_movie_view, name='delete_movie'),
 
-    # Member 4 (Moneer): Super Admin — Manage Admins
+    # Member 4 (Moneer): Super Admin — Manage Admins & Pending Approval Queue
     path('manage-admins/', views_admin.manage_admins_view, name='manage_admins'),
+    path('manage-admins/<int:user_id>/approve-request/', views_admin.approve_admin_request_view, name='approve_admin_request'),
+    path('manage-admins/<int:user_id>/reject-request/', views_admin.reject_admin_request_view, name='reject_admin_request'),
     path('manage-admins/<int:user_id>/promote/', views_admin.promote_user_view, name='promote_user'),
     path('manage-admins/<int:user_id>/demote/', views_admin.demote_admin_view, name='demote_admin'),
     path('manage-admins/<int:user_id>/delete/', views_admin.delete_admin_view, name='delete_admin'),

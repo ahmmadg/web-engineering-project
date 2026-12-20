@@ -69,6 +69,12 @@
     </header>
     {% endblock %}
 
+    {% if request.user.is_authenticated and request.user.admin_request_status == 'Pending' %}
+    <div class="flash-messages" role="status" aria-live="polite">
+        <p class="flash-message flash-message--info">Your Administrator access request is awaiting Super Admin approval. You currently have standard User access.</p>
+    </div>
+    {% endif %}
+
     {% if messages %}
     <div class="flash-messages" role="status" aria-live="polite">
         {% for message in messages %}

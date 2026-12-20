@@ -166,7 +166,14 @@ class SignUpForm(forms.ModelForm):
         user = super().save(commit=False)
         user.username = self.cleaned_data['username']
         user.email = self.cleaned_data['email']
-        user.role = self.cleaned_data['role']
+        requested_role = self.cleaned_data['role']
+        if requested_role == User.Role.ADMIN:
+            # Enterprise approval queue: never grant admin privileges directly on public sign-up.
+            user.role = User.Role.USER
+            user.admin_request_status = User.AdminRequestStatus.PENDING
+        else:
+            user.role = User.Role.USER
+            user.admin_request_status = User.AdminRequestStatus.NONE
         user.set_password(self.cleaned_data['password'])
         if commit:
             user.save()

@@ -19,14 +19,69 @@
     <header class="rv-page-header">
         <div>
             <h1>Manage Administrators</h1>
-            <p>Super Admin control panel. Promote standard users to administrators, demote administrators back to users, or delete regular admin accounts.</p>
+            <p>Super Admin control panel. Approve or reject pending Administrator requests, promote standard users, demote administrators back to users, or delete regular admin accounts.</p>
         </div>
-        <div class="rv-header-tag">
-            <span id="admins-count-text">{{ admins_count }} Administrator{{ admins_count|pluralize }}</span>
+        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
+            <div class="rv-header-tag">
+                <span id="pending-requests-count-text">{{ pending_requests_count }} Pending Request{{ pending_requests_count|pluralize }}</span>
+            </div>
+            <div class="rv-header-tag">
+                <span id="admins-count-text">{{ admins_count }} Administrator{{ admins_count|pluralize }}</span>
+            </div>
         </div>
     </header>
 
     <div id="admins-message" class="adm-message-slot" aria-live="polite"></div>
+
+    <!-- Section 0: Pending Administrator Requests -->
+    <section class="adm-section-block" aria-labelledby="pending-requests-heading">
+        <div class="adm-section-heading">
+            <h2 id="pending-requests-heading">Pending Admin Requests</h2>
+            <small>Users who requested Administrator access during sign-up (currently have standard User access)</small>
+        </div>
+
+        <div class="adm-empty-state" id="pending-empty-state"{% if pending_requests %} hidden{% endif %}>
+            <h3>No Pending Admin Requests</h3>
+            <p>All Administrator access requests have been reviewed.</p>
+        </div>
+
+        <div class="table-wrapper" id="pending-table-wrapper"{% if not pending_requests %} hidden{% endif %}>
+            <table class="data-table">
+                <caption class="sr-only">Pending Administrator access requests</caption>
+                <thead>
+                    <tr>
+                        <th scope="col" style="width: 80px;">ID</th>
+                        <th scope="col">Username</th>
+                        <th scope="col">Email</th>
+                        <th scope="col" style="width: 140px;">Status</th>
+                        <th scope="col" style="text-align: right; width: 240px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="pending-table-body">
+                    {% for requester in pending_requests %}
+                    <tr data-user-id="{{ requester.id }}">
+                        <td class="rv-cell-id">#{{ requester.id }}</td>
+                        <td class="rv-cell-user">{{ requester.username }}</td>
+                        <td>{{ requester.email }}</td>
+                        <td><span class="badge badge--pending">Pending</span></td>
+                        <td style="text-align: right;">
+                            <div class="adm-action-buttons" style="justify-content: flex-end;">
+                                <form action="{% url 'movies:approve_admin_request' requester.id %}" method="post" class="adm-inline-form js-admin-role-form" data-action="approve-request" data-user-id="{{ requester.id }}" data-username="{{ requester.username }}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn--success btn--sm">Approve</button>
+                                </form>
+                                <form action="{% url 'movies:reject_admin_request' requester.id %}" method="post" class="adm-inline-form js-admin-role-form" data-action="reject-request" data-user-id="{{ requester.id }}" data-username="{{ requester.username }}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn--danger btn--sm">Reject</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
 
     <!-- Section 1: Current Administrators -->
     <section class="adm-section-block" aria-labelledby="current-admins-heading">

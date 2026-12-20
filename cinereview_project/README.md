@@ -77,9 +77,12 @@ You can override these via environment variables before running the seed command
 
 - **Endpoints:**
   - `POST /movies/admin/<movie_id>/delete/` (roles: `admin`, `super_admin`) — deletes the movie (ORM cascades all reviews) and returns `remaining_count` & `deleted_reviews_count`.
+  - `POST /movies/manage-admins/<user_id>/approve-request/` (role: `super_admin`) — approves a pending Administrator sign-up request (`role='admin'`, `admin_request_status='Approved'`).
+  - `POST /movies/manage-admins/<user_id>/reject-request/` (role: `super_admin`) — rejects a pending Administrator sign-up request (keeps `role='user'`, sets `admin_request_status='Rejected'`).
   - `POST /movies/manage-admins/<user_id>/promote/` (role: `super_admin`) — promotes a standard `user` to `admin`.
   - `POST /movies/manage-admins/<user_id>/demote/` (role: `super_admin`) — demotes a regular `admin` to `user`.
   - `POST /movies/manage-admins/<user_id>/delete/` (role: `super_admin`) — deletes a regular `admin` (movies kept via `created_by = SET_NULL`).
+- **Assumption (Security Enhancement):** Public sign-up never grants immediate `admin` privileges. Selecting **Administrator** creates a standard `user` account with `admin_request_status = 'Pending'` until a `super_admin` approves it on `/movies/manage-admins/`.
 - **Client Scripts:** `static/js/dialog.js` (reusable native `<dialog>` confirmation modal) and `static/js/admin-movies.js` (plain `fetch()` with `Accept: application/json` and `X-CSRFToken`).
 - **DOM Update:** Removes/moves the affected table row and updates count badges & empty states without reloading the page.
 - **Failure Handling:** Returns `401`/`403`/`404`/`400` JSON `{"ok": false, "error": "..."}` and displays an inline error alert banner.

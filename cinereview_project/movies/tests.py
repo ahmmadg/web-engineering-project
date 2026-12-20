@@ -217,3 +217,76 @@ class MoviesMember4Tests(TestCase):
         res = self.client.get(reverse('movies:admin_dashboard'))
         self.assertEqual(res.status_code, 200)
         self.assertEqual(res.context['movies_count'], 1)
+
+    def test_pending_admin_approval_and_rejection_flow(self):
+        requester_approve = User.objects.create_user(
+            username='pending_alice',
+            email='alice@example.com',
+            password='Password1',
+            role=User.Role.USER,
+            admin_request_status=User.AdminRequestStatus.PENDING,
+        )
+        requester_reject = User.objects.create_user(
+            username='pending_bob',
+            email='bob@example.com',
+            password='Password1',
+            role=User.Role.USER,
+            admin_request_status=User.AdminRequestStatus.PENDING,
+        )
+
+        # Requester does NOT have admin access while Pending
+        self.client.force_login(requester_approve)
+        self.assertEqual(self.client.get(reverse('movies:manage_movies')).status_code, 403)
+
+        # Regular admin cannot approve/reject requests
+        self.client.force_login(self.admin)
+        self.assertEqual(
+            self.client.post(
+                reverse('movies:approve_admin_request', args=[requester_approve.id]),
+                HTTP_ACCEPT='application/json',
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.post(
+                reverse('movies:reject_admin_request', args=[requester_reject.id]),
+                HTTP_ACCEPT='application/json',
+            ).status_code,
+            403,
+        )
+
+        # Super Admin approves Alice -> role becomes admin, status Approved
+        self.client.force_login(self.super_admin)
+        res = self.client.post(
+            reverse('movies:approve_admin_request', args=[requester_approve.id]),
+            HTTP_ACCEPT='application/json',
+        )
+        self.assertEqual(res.status_code, 200)
+        requester_approve.refresh_from_db()
+        self.assertEqual(requester_approve.role, User.Role.ADMIN)
+        self.assertEqual(requester_approve.admin_request_status, User.AdminRequestStatus.APPROVED)
+
+        # Approving again when no longer Pending returns 400
+        self.assertEqual(
+            self.client.post(
+                reverse('movies:approve_admin_request', args=[requester_approve.id]),
+                HTTP_ACCEPT='application/json',
+            ).status_code,
+            400,
+        )
+
+        # Super Admin rejects Bob -> stays user, status Rejected
+        res = self.client.post(
+            reverse('movies:reject_admin_request', args=[requester_reject.id]),
+            HTTP_ACCEPT='application/json',
+        )
+        self.assertEqual(res.status_code, 200)
+        requester_reject.refresh_from_db()
+        self.assertEqual(requester_reject.role, User.Role.USER)
+        self.assertEqual(requester_reject.admin_request_status, User.AdminRequestStatus.REJECTED)
+
+        # Alice now has admin access; Bob does not
+        self.client.force_login(requester_approve)
+        self.assertEqual(self.client.get(reverse('movies:manage_movies')).status_code, 200)
+        self.client.force_login(requester_reject)
+        self.assertEqual(self.client.get(reverse('movies:manage_movies')).status_code, 403)
