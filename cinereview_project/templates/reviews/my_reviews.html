@@ -1,0 +1,98 @@
+{% extends 'base.html' %}
+{% load static review_tags %}
+
+{% block title %}My Reviews | CineReview{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/reviews.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/review-form.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="rv-container" data-page="my-reviews">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{% url 'home' %}">Home</a>
+        <span class="separator">/</span>
+        <span class="current">My Reviews</span>
+    </nav>
+
+    <header class="rv-page-header">
+        <div>
+            <h1>My Reviews</h1>
+            <p>Track every review you have written and see what the moderators decided.</p>
+        </div>
+        <a href="{% url 'reviews:submit_review' %}" class="btn btn--primary">+ Write Review</a>
+    </header>
+
+    <div id="page-message" role="status"></div>
+
+    <section class="rv-summary" aria-label="Review status summary">
+        <div class="rv-summary-item"><span class="rv-summary-number">{{ counts.total }}</span><span class="rv-summary-label">Total Reviews</span></div>
+        <div class="rv-summary-item rv-summary-item--approved"><span class="rv-summary-number">{{ counts.approved }}</span><span class="rv-summary-label">Approved</span></div>
+        <div class="rv-summary-item rv-summary-item--pending"><span class="rv-summary-number">{{ counts.pending }}</span><span class="rv-summary-label">Pending</span></div>
+        <div class="rv-summary-item rv-summary-item--rejected"><span class="rv-summary-number">{{ counts.rejected }}</span><span class="rv-summary-label">Rejected</span></div>
+    </section>
+
+    {% if reviews %}
+    <section class="rv-review-list" id="review-list" aria-label="My review history">
+        {% for review in reviews %}
+        <article class="rv-review-card rv-review-card--{{ review.status|lower }}" id="review-{{ review.id }}">
+            <div class="rv-thumb" aria-hidden="true">{{ review.movie.title }}</div>
+            <div class="rv-review-main">
+                <div class="rv-review-head">
+                    <div>
+                        <h2 class="rv-movie-title"><a href="{% movie_url review.movie %}">{{ review.movie.title }}</a></h2>
+                        <p class="rv-movie-meta">{{ review.movie.genre }} &bull; {{ review.movie.release_year }} &bull; Directed by {{ review.movie.director }}</p>
+                    </div>
+                    <span class="badge badge--{{ review.status|lower }}">{{ review.status }}</span>
+                </div>
+
+                <div class="rv-rating-line">
+                    {% rating_stars review.rating %}
+                    <span class="rating-value">{{ review.rating }}.0 / 5</span>
+                    <time datetime="{{ review.review_date|date:'c' }}">Submitted {{ review.review_date|date:"M j, Y" }}</time>
+                </div>
+
+                <p class="rv-review-text">{{ review.comment }}</p>
+
+                {% if review.is_pending %}
+                <p class="rv-review-note">⏳ Waiting for an administrator to moderate this review.</p>
+                {% elif review.is_approved %}
+                <p class="rv-review-note">✔ Published: visible to everyone on the movie page.</p>
+                {% else %}
+                <div class="alert alert--danger" role="alert">
+                    <strong>Rejected by moderator</strong>
+                    {{ review.rejection_message|default:"No message was left." }}
+                </div>
+                {% endif %}
+
+                <div class="rv-review-actions">
+                    {% if review.is_rejected %}
+                    <a href="{% url 'reviews:edit_review' review.id %}" class="btn btn--primary btn--sm">Revise &amp; Resubmit</a>
+                    {% else %}
+                    <a href="{% url 'reviews:edit_review' review.id %}" class="btn btn--secondary btn--sm">Edit Review</a>
+                    {% endif %}
+                    <a href="{% movie_url review.movie %}" class="btn btn--secondary btn--sm">View Movie</a>
+                    <form action="{% url 'reviews:delete_review' review.id %}" method="post" class="js-delete-review-form" data-movie-title="{{ review.movie.title }}">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn--danger btn--sm">Delete</button>
+                    </form>
+                </div>
+            </div>
+        </article>
+        {% endfor %}
+    </section>
+    <p class="rv-empty-hint">Showing all {{ counts.total }} of your review{{ counts.total|pluralize }}.</p>
+    {% else %}
+    <div class="rv-empty-state" id="review-empty">
+        <h2>You haven't written any reviews yet</h2>
+        <p>Pick a movie from the catalog and share your opinion.</p>
+        <a href="{% url 'reviews:submit_review' %}" class="btn btn--primary">Write your first review</a>
+    </div>
+    {% endif %}
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/my-reviews.js' %}"></script>
+{% endblock %}

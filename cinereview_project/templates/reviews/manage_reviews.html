@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% load static review_tags %}
+
+{% block title %}Manage Reviews | CineReview{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/reviews.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/review-form.css' %}">
+<noscript><style>.rv-reject-box[hidden] { display: block !important; }</style></noscript>
+{% endblock %}
+
+{% block content %}
+<main class="rv-container" data-page="manage-reviews" data-status-filter="{{ selected_status }}">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        {% if is_super %}<a href="{% url 'accounts:super_dashboard' %}">Dashboard</a>{% else %}<a href="{% url 'home' %}">Home</a>{% endif %}
+        <span class="separator">/</span>
+        <span class="current">Manage Reviews</span>
+    </nav>
+
+    <header class="rv-page-header">
+        <div>
+            <h1>Manage Reviews</h1>
+            <p>Accept or reject Pending reviews. A rejection must include a message for the author.{% if is_super %} As Super Admin you can also filter by status and delete any review.{% endif %}</p>
+        </div>
+    </header>
+
+    <div id="page-message" role="status" aria-live="polite"></div>
+
+    <section class="rv-summary rv-admin-summary" aria-label="Moderation summary">
+        <div class="rv-summary-item"><span class="rv-summary-number" id="count-total">{{ counts.total }}</span><span class="rv-summary-label">Total Reviews</span></div>
+        <div class="rv-summary-item rv-summary-item--approved"><span class="rv-summary-number" id="count-approved">{{ counts.approved }}</span><span class="rv-summary-label">Approved</span></div>
+        <div class="rv-summary-item rv-summary-item--pending"><span class="rv-summary-number" id="count-pending">{{ counts.pending }}</span><span class="rv-summary-label">Pending</span></div>
+        <div class="rv-summary-item rv-summary-item--rejected"><span class="rv-summary-number" id="count-rejected">{{ counts.rejected }}</span><span class="rv-summary-label">Rejected</span></div>
+    </section>
+
+    <div class="rv-table-legend">
+        <span><strong>Accept</strong> publishes the review.</span>
+        <span><strong>Reject</strong> needs a message for the author.</span>
+        <span>Only <strong>Pending</strong> reviews can be decided.</span>
+    </div>
+
+    {% if is_super %}
+    <form class="rv-filter-bar" id="filter-form" method="get" action="{% url 'reviews:manage_reviews' %}">
+        <label for="status-filter">Filter by status</label>
+        <select id="status-filter" name="status">
+            <option value="">All reviews</option>
+            {% for value, label in status_choices %}
+            <option value="{{ value }}"{% if value == selected_status %} selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+        </select>
+        <noscript><button type="submit" class="btn btn--secondary btn--sm">Apply</button></noscript>
+        <span id="filter-count" class="rv-filter-count">
+            {% if selected_status %}Showing {{ shown_count }} {{ selected_status }} review{{ shown_count|pluralize }}{% else %}Showing all {{ shown_count }} review{{ shown_count|pluralize }}{% endif %}
+        </span>
+    </form>
+    {% endif %}
+
+    <div class="table-wrapper" id="review-table-wrapper"{% if not reviews %} hidden{% endif %}>
+        <table class="data-table">
+            <caption class="sr-only">All submitted community reviews with moderation actions</caption>
+            <thead>
+                <tr>
+                    <th scope="col">ID</th>
+                    <th scope="col">Reviewer</th>
+                    <th scope="col">Movie</th>
+                    <th scope="col">Rating</th>
+                    <th scope="col">Review</th>
+                    <th scope="col">Status</th>
+                    <th scope="col">Moderation</th>
+                </tr>
+            </thead>
+            <tbody id="review-rows">
+                {% for review in reviews %}
+                <tr id="review-{{ review.id }}" data-review-id="{{ review.id }}">
+                    <td class="rv-cell-id">#{{ review.id }}</td>
+                    <td class="rv-cell-user">{{ review.user.username }}</td>
+                    <td class="rv-cell-movie">
+                        <a href="{% movie_url review.movie %}">{{ review.movie.title }}</a>
+                        <small>{{ review.movie.genre }} &bull; {{ review.movie.release_year }}</small>
+                    </td>
+                    <td>{% rating_stars review.rating %}</td>
+                    <td class="rv-cell-review">{{ review.comment }}</td>
+                    <td class="js-status-cell"><span class="badge badge--{{ review.status|lower }}">{{ review.status }}</span></td>
+                    <td class="rv-cell-moderation">
+                        <div class="table-actions">
+                            {% if review.is_pending %}
+                            <form class="js-moderate-form" method="post" action="{% url 'reviews:moderate_review' review.id %}">
+                                {% csrf_token %}
+                                <textarea class="rv-reject-box" name="rejection_message" maxlength="300" placeholder="Message for the author (required to reject)" aria-label="Rejection message for review {{ review.id }}" hidden></textarea>
+                                <div class="rv-btn-row">
+                                    <button type="submit" name="action" value="accept" class="btn btn--success btn--sm">✔ Accept</button>
+                                    <button type="submit" name="action" value="reject" class="btn btn--danger btn--sm">✖ Reject</button>
+                                    <button type="button" class="btn btn--secondary btn--sm" data-role="cancel-reject" hidden>Cancel</button>
+                                </div>
+                            </form>
+                            {% elif review.is_rejected %}
+                            <p class="rv-review-note js-decision-note">Rejected: {{ review.rejection_message }}</p>
+                            {% else %}
+                            <p class="rv-review-note js-decision-note">Approved and public.</p>
+                            {% endif %}
+
+                            {% if is_super %}
+                            <form class="js-delete-review-form" method="post" action="{% url 'reviews:delete_review' review.id %}" data-review-id="{{ review.id }}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn--danger btn--sm">Delete</button>
+                            </form>
+                            {% endif %}
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <div class="rv-empty-state" id="review-empty"{% if reviews %} hidden{% endif %}>
+        <h2>No reviews to show</h2>
+        <p>{% if selected_status %}There are no {{ selected_status }} reviews yet.{% else %}Nobody has written a review yet.{% endif %}</p>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/manage-reviews.js' %}"></script>
+{% endblock %}

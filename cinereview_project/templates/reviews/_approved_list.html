@@ -1,0 +1,15 @@
+{% load review_tags %}
+<section class="rf-review-list" aria-label="Approved reviews">
+    {% for review in reviews %}
+    <article class="rf-review-item">
+        <header class="rf-review-head">
+            <strong class="rf-review-author">{{ review.user.username }}</strong>
+            {% rating_stars review.rating %}
+            <time class="rf-review-date" datetime="{{ review.review_date|date:'c' }}">{{ review.review_date|date:"M j, Y" }}</time>
+        </header>
+        <p class="rf-review-comment">{{ review.comment }}</p>
+    </article>
+    {% empty %}
+    <p class="rf-note">No approved reviews yet. Be the first to share your opinion!</p>
+    {% endfor %}
+</section>

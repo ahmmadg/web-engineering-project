@@ -1,0 +1,52 @@
+{% load review_tags %}
+<div class="rf-card" id="review-form-mount">
+{% if is_user_role %}
+    {% if review %}
+        <h3 class="rf-title">{% if review.is_rejected %}Your review was rejected{% else %}Your review{% endif %}</h3>
+        <div class="rf-status-row">
+            <span class="badge badge--{{ review.status|lower }}">{{ review.status }}</span>
+            <span class="rf-status-text">
+                {% if review.is_approved %}Published: everyone can see it on this page.
+                {% elif review.is_pending %}Waiting for an administrator to moderate it.
+                {% else %}Needs changes: see the moderator's note below.{% endif %}
+            </span>
+        </div>
+        <p class="rf-status-rating">Your rating: {{ review.rating }} / 5</p>
+        <p class="rf-status-comment">{{ review.comment }}</p>
+        {% if review.is_rejected %}
+        <div class="rf-alert rf-alert--danger" role="alert">
+            <strong>Rejected by moderator</strong>{{ review.rejection_message|default:"No message was left." }}
+        </div>
+        {% endif %}
+        <a class="rf-btn rf-btn--{% if review.is_rejected %}primary{% else %}secondary{% endif %}" href="{% url 'reviews:edit_review' review.id %}">
+            {% if review.is_rejected %}Revise &amp; resubmit{% else %}Edit my review{% endif %}
+        </a>
+    {% else %}
+        <h3 class="rf-title">Write a review</h3>
+        <form class="rf-form" method="post" action="{% url 'reviews:submit_review_for_movie' movie.pk %}">
+            {% csrf_token %}
+            <div class="rf-field">
+                <label class="rf-label" for="rf-rating">Rating <span class="rf-required">*</span></label>
+                <select class="rf-control" id="rf-rating" name="rating" required>
+                    <option value="">Select a rating…</option>
+                    {% for value, label, checked in form.rating_options reversed %}
+                    <option value="{{ value }}">{{ value }} – {{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="rf-field">
+                <label class="rf-label" for="rf-comment">Comment <span class="rf-required">*</span></label>
+                <textarea class="rf-control" id="rf-comment" name="comment" rows="4" minlength="10" maxlength="500" required placeholder="10 to 500 characters"></textarea>
+                <span class="rf-hint">Saved as Pending until an administrator moderates it.</span>
+            </div>
+            <div class="rf-actions">
+                <button type="submit" class="rf-btn rf-btn--primary">Submit review</button>
+            </div>
+        </form>
+    {% endif %}
+{% elif is_visitor %}
+    <p class="rf-note">Please <a href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}">log in</a> as a user to write a review.</p>
+{% else %}
+    <p class="rf-note">Only registered users can write reviews.</p>
+{% endif %}
+</div>
