@@ -92,11 +92,14 @@ class SignUpFormTests(TestCase):
         self.assertTrue(user.check_password('Password1'))
         self.assertNotEqual(user.password, 'Password1')
 
-    def test_signup_allows_admin_but_rejects_super_admin(self):
+    def test_signup_allows_admin_request_as_pending_user_and_rejects_super_admin(self):
         admin_form = SignUpForm(data=self._valid_data(role='admin'))
         self.assertTrue(admin_form.is_valid())
+        requested_user = admin_form.save()
+        self.assertEqual(requested_user.role, User.Role.USER)
+        self.assertEqual(requested_user.admin_request_status, User.AdminRequestStatus.PENDING)
 
-        su_form = SignUpForm(data=self._valid_data(role='super_admin'))
+        su_form = SignUpForm(data=self._valid_data(username='OtherFan', email='other@example.com', role='super_admin'))
         self.assertFalse(su_form.is_valid())
         self.assertIn('role', su_form.errors)
 
@@ -280,6 +283,7 @@ class AuthViewsAndNavbarTests(TestCase):
         self.assertEqual(sa_res.status_code, 200)
         self.assertEqual(sa_res.context['users_count'], 1)
         self.assertEqual(sa_res.context['admins_count'], 2)  # admin + super_admin
+        self.assertEqual(sa_res.context['pending_admin_requests_count'], 0)
         self.assertEqual(sa_res.context['movies_count'], 0)
         self.assertEqual(sa_res.context['pending_reviews_count'], 0)
         self.assertEqual(sa_res.context['approved_reviews_count'], 0)

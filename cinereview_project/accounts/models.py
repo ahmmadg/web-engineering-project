@@ -39,6 +39,12 @@ class User(AbstractUser):
         ADMIN = 'admin', 'Administrator'
         SUPER_ADMIN = 'super_admin', 'Super Admin'
 
+    class AdminRequestStatus(models.TextChoices):
+        NONE = 'None', 'None'
+        PENDING = 'Pending', 'Pending'
+        APPROVED = 'Approved', 'Approved'
+        REJECTED = 'Rejected', 'Rejected'
+
     SIGNUP_ROLE_CHOICES = [
         (Role.USER, 'User'),
         (Role.ADMIN, 'Administrator'),
@@ -69,6 +75,13 @@ class User(AbstractUser):
         max_length=20,
         choices=Role.choices,
         default=Role.USER,
+        db_index=True,
+    )
+
+    admin_request_status = models.CharField(
+        max_length=20,
+        choices=AdminRequestStatus.choices,
+        default=AdminRequestStatus.NONE,
         db_index=True,
     )
 

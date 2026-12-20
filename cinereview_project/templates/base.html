@@ -9,7 +9,7 @@
     <link rel="stylesheet" href="{% static 'css/variables.css' %}">
     <link rel="stylesheet" href="{% static 'css/layout.css' %}">
     <link rel="stylesheet" href="{% static 'css/components.css' %}">
-    <link rel="stylesheet" href="{% static 'css/phase3.css' %}">
+    <link rel="stylesheet" href="{% static 'css/phase3.css' %}?v=2">
     {% block extra_css %}{% endblock %}
 </head>
 <body class="{% block body_class %}{% endblock %}">
@@ -68,6 +68,12 @@
         </div>
     </header>
     {% endblock %}
+
+    {% if request.user.is_authenticated and request.user.admin_request_status == 'Pending' %}
+    <div class="floating-toast" role="status" aria-live="polite">
+        <p class="floating-toast__text">Your Administrator access request is awaiting Super Admin approval. You currently have standard User access.</p>
+    </div>
+    {% endif %}
 
     {% if messages %}
     <div class="flash-messages" role="status" aria-live="polite">

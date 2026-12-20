@@ -1,0 +1,101 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Movies | Admin | CineReview{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/reviews.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/admin.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="adm-container" data-page="manage-movies">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{% url 'movies:admin_dashboard' %}">Dashboard</a>
+        <span class="separator">/</span>
+        <span class="current">Manage Movies</span>
+    </nav>
+
+    <header class="rv-page-header">
+        <div>
+            <h1>Manage Movies Catalog</h1>
+            <p>Browse, edit, and maintain active movie records stored in the database. Deleting a movie removes all reviews linked to it.</p>
+        </div>
+        <div style="display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap;">
+            <div class="rv-header-tag">
+                <span id="movies-count-text">{{ movies_count }} Active Movie{{ movies_count|pluralize }}</span>
+            </div>
+            <a href="{% url 'movies:add_movie' %}" class="btn btn--primary">+ Add Movie</a>
+        </div>
+    </header>
+
+    <div id="page-message" class="adm-message-slot" aria-live="polite"></div>
+
+    <div class="rv-table-legend">
+        <span><strong>View</strong> opens the public movie details page.</span>
+        <span><strong>Edit</strong> opens the pre-filled record form.</span>
+        <span><strong>Delete</strong> confirms removal and cascade-deletes the movie's reviews (AJAX).</span>
+    </div>
+
+    <section class="adm-empty-state" id="movies-empty-state"{% if movies %} hidden{% endif %}>
+        <h3>No Movies in Catalog Yet</h3>
+        <p>The movie database is currently empty. Register your first movie to populate the catalog.</p>
+        <a href="{% url 'movies:add_movie' %}" class="btn btn--primary">+ Add First Movie</a>
+    </section>
+
+    <div class="table-wrapper" id="movies-table-wrapper"{% if not movies %} hidden{% endif %}>
+        <table class="data-table">
+            <caption class="sr-only">All movies registered in CineReview database</caption>
+            <thead>
+                <tr>
+                    <th scope="col" style="width: 80px;">ID</th>
+                    <th scope="col">Movie / Title</th>
+                    <th scope="col" style="width: 140px;">Genre</th>
+                    <th scope="col" style="width: 100px;">Year</th>
+                    <th scope="col">Director</th>
+                    <th scope="col" style="text-align: right; width: 220px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody id="movies-table-body">
+                {% for movie in movies %}
+                <tr data-movie-id="{{ movie.id }}">
+                    <td class="rv-cell-id">#{{ movie.id }}</td>
+                    <td>
+                        <div class="adm-movie-cell">
+                            <div class="adm-table-thumb">{{ movie.monogram }}</div>
+                            <div>
+                                {% if movie.detail_url %}
+                                    <a href="{{ movie.detail_url }}" class="adm-movie-meta-title">{{ movie.title }}</a>
+                                {% else %}
+                                    <span class="adm-movie-meta-title">{{ movie.title }}</span>
+                                {% endif %}
+                                <span class="adm-movie-meta-sub">{{ movie.genre }} &bull; {{ movie.release_year }}</span>
+                            </div>
+                        </div>
+                    </td>
+                    <td><span class="badge badge--genre">{{ movie.genre }}</span></td>
+                    <td><strong>{{ movie.release_year }}</strong></td>
+                    <td>{{ movie.director }}</td>
+                    <td style="text-align: right;">
+                        <div class="adm-action-buttons" style="justify-content: flex-end;">
+                            {% if movie.detail_url %}
+                                <a href="{{ movie.detail_url }}" class="btn btn--secondary btn--sm">View</a>
+                            {% endif %}
+                            <a href="{% url 'movies:edit_movie' movie.id %}" class="adm-action-edit">Edit</a>
+                            <form action="{% url 'movies:delete_movie' movie.id %}" method="post" class="adm-inline-form js-delete-movie-form" data-movie-id="{{ movie.id }}" data-movie-title="{{ movie.title }}" data-movie-year="{{ movie.release_year }}" data-review-count="{{ movie.review_count }}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn--danger btn--sm">Delete</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/admin-movies.js' %}"></script>
+{% endblock %}

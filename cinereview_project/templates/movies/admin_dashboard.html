@@ -1,0 +1,91 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Admin Dashboard | CineReview{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/reviews.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/admin.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="adm-container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{% url 'home' %}">Home</a>
+        <span class="separator">/</span>
+        <span class="current">Admin Dashboard</span>
+    </nav>
+
+    <header class="rv-page-header">
+        <div>
+            <h1>Admin Operations Dashboard</h1>
+            <p>Live system overview, catalog health metrics, and recent database activity.</p>
+        </div>
+        <div class="rv-header-tag">
+            <span>Live Session Active</span>
+        </div>
+    </header>
+
+    <section aria-label="Catalog & Moderation KPIs">
+        <div class="adm-kpi-grid">
+            <div class="adm-kpi-card adm-kpi-card--movies">
+                <div class="adm-kpi-header">
+                    <span class="adm-kpi-label">Total Movies</span>
+                </div>
+                <span class="adm-kpi-number">{{ movies_count }}</span>
+                <div class="adm-kpi-footer">{{ genres_count }} genre{{ genres_count|pluralize }} in catalog</div>
+            </div>
+
+            <div class="adm-kpi-card adm-kpi-card--reviews">
+                <div class="adm-kpi-header">
+                    <span class="adm-kpi-label">Total Reviews</span>
+                </div>
+                <span class="adm-kpi-number">{{ reviews_count }}</span>
+                <div class="adm-kpi-footer">{{ approved_count }} approved, {{ rejected_count }} rejected</div>
+            </div>
+
+            <div class="adm-kpi-card adm-kpi-card--pending">
+                <div class="adm-kpi-header">
+                    <span class="adm-kpi-label">Pending Reviews</span>
+                </div>
+                <span class="adm-kpi-number">{{ pending_count }}</span>
+                <div class="adm-kpi-footer">{% if pending_count %}Action required in Manage Reviews{% else %}All reviews moderated{% endif %}</div>
+            </div>
+
+            <div class="adm-kpi-card adm-kpi-card--users">
+                <div class="adm-kpi-header">
+                    <span class="adm-kpi-label">Registered Users</span>
+                </div>
+                <span class="adm-kpi-number">{{ users_count }}</span>
+                <div class="adm-kpi-footer">{{ admins_count }} admin account{{ admins_count|pluralize }}</div>
+            </div>
+        </div>
+    </section>
+
+    <section class="adm-shortcuts-bar" aria-label="Quick management actions">
+        <span class="adm-shortcuts-label">Quick Actions:</span>
+        <a href="{% url 'movies:manage_movies' %}" class="btn btn--secondary btn--sm">Manage Movies Table</a>
+        <a href="{% url 'movies:add_movie' %}" class="btn btn--primary btn--sm">+ Register New Movie</a>
+        <a href="/reviews/manage/" class="btn btn--secondary btn--sm">Moderate Reviews</a>
+    </section>
+
+    <section class="adm-activity-section" aria-labelledby="activity-log-heading">
+        <div class="adm-section-header">
+            <h2 id="activity-log-heading">Recent System Activity</h2>
+            <span style="font-size: 0.8rem; color: var(--text-dim, #aaaaaa);">Live from database</span>
+        </div>
+        <div class="adm-log-list">
+            {% for item in activity %}
+            <div class="adm-log-entry">
+                <span class="adm-log-dot {{ item.dot_class }}"></span>
+                <time class="adm-log-time">{{ item.time }}</time>
+                <div class="adm-log-content">{{ item.text }}</div>
+                <span class="adm-log-tag {{ item.tag_class }}">{{ item.tag }}</span>
+            </div>
+            {% empty %}
+            <p class="adm-hint">No movies or reviews recorded in the database yet.</p>
+            {% endfor %}
+        </div>
+    </section>
+</main>
+{% endblock %}

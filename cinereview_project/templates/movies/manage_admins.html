@@ -1,0 +1,184 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Admins | Super Admin | CineReview{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/reviews.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/admin.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="adm-container" data-page="manage-admins">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{% url 'accounts:super_dashboard' %}">Dashboard</a>
+        <span class="separator">/</span>
+        <span class="current">Manage Admins</span>
+    </nav>
+
+    <header class="rv-page-header">
+        <div>
+            <h1>Manage Administrators</h1>
+            <p>Super Admin control panel. Approve or reject pending Administrator requests, promote standard users, demote administrators back to users, or delete regular admin accounts.</p>
+        </div>
+        <div style="display: flex; gap: 0.6rem; flex-wrap: wrap; align-items: center;">
+            <div class="rv-header-tag">
+                <span id="pending-requests-count-text">{{ pending_requests_count }} Pending Request{{ pending_requests_count|pluralize }}</span>
+            </div>
+            <div class="rv-header-tag">
+                <span id="admins-count-text">{{ admins_count }} Administrator{{ admins_count|pluralize }}</span>
+            </div>
+        </div>
+    </header>
+
+    <div id="admins-message" class="adm-message-slot" aria-live="polite"></div>
+
+    <!-- Section 0: Pending Administrator Requests -->
+    <section class="adm-section-block" aria-labelledby="pending-requests-heading">
+        <div class="adm-section-heading">
+            <h2 id="pending-requests-heading">Pending Admin Requests</h2>
+            <small>Users who requested Administrator access during sign-up (currently have standard User access)</small>
+        </div>
+
+        <div class="adm-empty-state" id="pending-empty-state"{% if pending_requests %} hidden{% endif %}>
+            <h3>No Pending Admin Requests</h3>
+            <p>All Administrator access requests have been reviewed.</p>
+        </div>
+
+        <div class="table-wrapper" id="pending-table-wrapper"{% if not pending_requests %} hidden{% endif %}>
+            <table class="data-table">
+                <caption class="sr-only">Pending Administrator access requests</caption>
+                <thead>
+                    <tr>
+                        <th scope="col" style="width: 80px;">ID</th>
+                        <th scope="col">Username</th>
+                        <th scope="col">Email</th>
+                        <th scope="col" style="width: 140px;">Status</th>
+                        <th scope="col" style="text-align: right; width: 240px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="pending-table-body">
+                    {% for requester in pending_requests %}
+                    <tr data-user-id="{{ requester.id }}">
+                        <td class="rv-cell-id">#{{ requester.id }}</td>
+                        <td class="rv-cell-user">{{ requester.username }}</td>
+                        <td>{{ requester.email }}</td>
+                        <td><span class="badge badge--pending">Pending</span></td>
+                        <td style="text-align: right;">
+                            <div class="adm-action-buttons" style="justify-content: flex-end;">
+                                <form action="{% url 'movies:approve_admin_request' requester.id %}" method="post" class="adm-inline-form js-admin-role-form" data-action="approve-request" data-user-id="{{ requester.id }}" data-username="{{ requester.username }}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn--success btn--sm">Approve</button>
+                                </form>
+                                <form action="{% url 'movies:reject_admin_request' requester.id %}" method="post" class="adm-inline-form js-admin-role-form" data-action="reject-request" data-user-id="{{ requester.id }}" data-username="{{ requester.username }}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn--danger btn--sm">Reject</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Section 1: Current Administrators -->
+    <section class="adm-section-block" aria-labelledby="current-admins-heading">
+        <div class="adm-section-heading">
+            <h2 id="current-admins-heading">Current Administrators</h2>
+            <small>Movies created by a deleted admin remain in the database</small>
+        </div>
+
+        <div class="adm-empty-state" id="admins-empty-state"{% if admins %} hidden{% endif %}>
+            <h3>No Administrators Found</h3>
+            <p>There are currently no regular admin accounts. Promote a standard user below to grant admin access.</p>
+        </div>
+
+        <div class="table-wrapper" id="admins-table-wrapper"{% if not admins %} hidden{% endif %}>
+            <table class="data-table">
+                <caption class="sr-only">List of current administrators</caption>
+                <thead>
+                    <tr>
+                        <th scope="col" style="width: 80px;">ID</th>
+                        <th scope="col">Username</th>
+                        <th scope="col">Email</th>
+                        <th scope="col" style="width: 120px;">Role</th>
+                        <th scope="col" style="text-align: right; width: 260px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="admins-table-body">
+                    {% for admin in admins %}
+                    <tr data-user-id="{{ admin.id }}">
+                        <td class="rv-cell-id">#{{ admin.id }}</td>
+                        <td class="rv-cell-user">{{ admin.username }}</td>
+                        <td>{{ admin.email }}</td>
+                        <td><span class="badge badge--admin">Admin</span></td>
+                        <td style="text-align: right;">
+                            <div class="adm-action-buttons" style="justify-content: flex-end;">
+                                <form action="{% url 'movies:demote_admin' admin.id %}" method="post" class="adm-inline-form js-admin-role-form" data-action="demote" data-user-id="{{ admin.id }}" data-username="{{ admin.username }}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn--secondary btn--sm">Demote to User</button>
+                                </form>
+                                <form action="{% url 'movies:delete_admin' admin.id %}" method="post" class="adm-inline-form js-admin-role-form" data-action="delete" data-user-id="{{ admin.id }}" data-username="{{ admin.username }}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn--danger btn--sm">Delete Admin</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Section 2: Standard Users -->
+    <section class="adm-section-block" aria-labelledby="standard-users-heading">
+        <div class="adm-section-heading">
+            <h2 id="standard-users-heading">Standard Users</h2>
+            <small>Promote a user account to Administrator</small>
+        </div>
+
+        <div class="adm-empty-state" id="users-empty-state"{% if standard_users %} hidden{% endif %}>
+            <h3>No Standard Users Available</h3>
+            <p>No standard user accounts are currently registered to promote.</p>
+        </div>
+
+        <div class="table-wrapper" id="users-table-wrapper"{% if not standard_users %} hidden{% endif %}>
+            <table class="data-table">
+                <caption class="sr-only">List of standard users eligible for promotion</caption>
+                <thead>
+                    <tr>
+                        <th scope="col" style="width: 80px;">ID</th>
+                        <th scope="col">Username</th>
+                        <th scope="col">Email</th>
+                        <th scope="col" style="width: 120px;">Role</th>
+                        <th scope="col" style="text-align: right; width: 220px;">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="users-table-body">
+                    {% for user in standard_users %}
+                    <tr data-user-id="{{ user.id }}">
+                        <td class="rv-cell-id">#{{ user.id }}</td>
+                        <td class="rv-cell-user">{{ user.username }}</td>
+                        <td>{{ user.email }}</td>
+                        <td><span class="badge badge--user">User</span></td>
+                        <td style="text-align: right;">
+                            <form action="{% url 'movies:promote_user' user.id %}" method="post" class="adm-inline-form js-admin-role-form" data-action="promote" data-user-id="{{ user.id }}" data-username="{{ user.username }}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn--primary btn--sm">Promote to Admin</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script type="module" src="{% static 'js/admin-movies.js' %}"></script>
+{% endblock %}
