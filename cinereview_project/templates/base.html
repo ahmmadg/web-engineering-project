@@ -70,8 +70,8 @@
     {% endblock %}
 
     {% if request.user.is_authenticated and request.user.admin_request_status == 'Pending' %}
-    <div class="flash-messages" role="status" aria-live="polite">
-        <p class="flash-message flash-message--info">Your Administrator access request is awaiting Super Admin approval. You currently have standard User access.</p>
+    <div class="floating-toast" role="status" aria-live="polite">
+        <p class="floating-toast__text">Your Administrator access request is awaiting Super Admin approval. You currently have standard User access.</p>
     </div>
     {% endif %}
 
