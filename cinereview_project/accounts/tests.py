@@ -183,14 +183,14 @@ class AuthViewsAndNavbarTests(TestCase):
             reverse('accounts:login'),
             {'identifier': 'movieuser', 'password': 'Password123', 'remember': 'on'},
         )
-        self.assertRedirects(res_user, reverse('home'))
+        self.assertRedirects(res_user, reverse('movies:movies_list'))
         self.client.logout()
 
         res_email = self.client.post(
             reverse('accounts:login'),
             {'identifier': 'USER@EXAMPLE.COM', 'password': 'Password123'},
         )
-        self.assertRedirects(res_email, reverse('home'))
+        self.assertRedirects(res_email, reverse('movies:movies_list'))
         # Unchecked remember -> expires on browser close.
         self.assertTrue(self.client.session.get_expire_at_browser_close())
 

@@ -73,6 +73,25 @@ You can override these via environment variables before running the seed command
     ```
 - **Failure Handling:** Displays the server error message inline (or a graceful fallback notice on network errors). Server-side validation in `SignUpForm` remains authoritative on form submit.
 
+### AJAX #2 — Live Movie Search & Filter (Member 2)
+
+- **Endpoint:** `GET /movies/api/search/?id=&title=&genre=&release_year=&director=` (roles: `user`, `admin`, `super_admin`)
+- **Client Script:** `static/js/movie-search.js` (vanilla JS `fetch()`, debounced `input` on text/number fields and `change` on selects, `Accept: application/json`)
+- **DOM Update:** Replaces `#movies-grid` cards, updates `#results-count`, and toggles `#movies-empty-state` without reloading the page.
+- **Server Responses:**
+  - `200 OK`: `{"ok": true, "count": <int>, "movies": [{"id", "title", "genre", "release_year", "director", "avg_rating", "review_count", "detail_url", "monogram"}]}`
+  - `400 Bad Request` / `401` / `403`: `{"ok": false, "error": "..."}`
+- **Failure Handling:** Displays the server error message (or a network error notice) inside `#search-error-banner`.
+
+### AJAX #3 — Instant Review Moderation & Delete (Member 3)
+
+- **Endpoints:**
+  - `POST /reviews/<review_id>/moderate/` (roles: `admin`, `super_admin`) — approves or rejects a `Pending` review (`action=approve|reject`, `rejection_message` required on reject).
+  - `POST /reviews/<review_id>/delete/` (roles: owner `user` or `super_admin`) — deletes a review and returns updated moderation counts.
+- **Client Script:** `static/js/manage-reviews.js` (ES module using `dialog.js` and plain `fetch()` with `Accept: application/json` and `X-CSRFToken`)
+- **DOM Update:** Updates the review status badge/row, summary counters (`#count-total`, `#count-approved`, `#count-pending`, `#count-rejected`), and filter count without reloading; all text is written with `textContent`.
+- **Failure Handling:** Server enforces role, `Pending` state, and required rejection message, returning `400`/`401`/`403`/`404` JSON `{"ok": false, "error": "..."}` shown inside `#page-message`.
+
 ### AJAX #4 — Instant Movie Delete & Admin Role Management (Member 4)
 
 - **Endpoints:**
@@ -90,5 +109,5 @@ You can override these via environment variables before running the seed command
 ## Running Tests
 
 ```powershell
-python manage.py test accounts movies
+python manage.py test accounts movies reviews
 ```

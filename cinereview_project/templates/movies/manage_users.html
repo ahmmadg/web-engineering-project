@@ -103,27 +103,5 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'js/dialog.js' %}"></script>
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-    document.querySelectorAll('.delete-user-form').forEach(function (form) {
-        form.addEventListener('submit', function (event) {
-            event.preventDefault();
-            var username = form.getAttribute('data-username') || 'this user';
-            if (window.CineDialog && typeof window.CineDialog.confirm === 'function') {
-                window.CineDialog.confirm({
-                    title: 'Delete User',
-                    message: 'Are you sure you want to delete "' + username + '"? All of their reviews will be cascade-deleted.',
-                    confirmText: 'Delete User',
-                    onConfirm: function () {
-                        form.submit();
-                    }
-                });
-            } else if (window.confirm('Delete "' + username + '" and all of their reviews?')) {
-                form.submit();
-            }
-        });
-    });
-});
-</script>
+<script type="module" src="{% static 'js/manage-users.js' %}"></script>
 {% endblock %}
