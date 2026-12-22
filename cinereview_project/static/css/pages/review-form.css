@@ -154,3 +154,40 @@ textarea.rf-control { resize: vertical; min-height: 120px; }
 .adm-dialog-title { font-size: 1.2rem; margin-bottom: 0.6rem; }
 .adm-dialog-message { color: var(--text-muted, #cccccc); line-height: 1.5; margin-bottom: 1.4rem; }
 .adm-dialog-actions { display: flex; justify-content: flex-end; gap: 0.7rem; }
+
+/* ---------- Phase 3 additions (Member 3) ---------- */
+.rv-error { color: #ff8a8a; font-size: 0.82rem; margin-top: 0.15rem; }
+
+.rv-fixed-movie {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    padding: 0.8rem 1rem;
+    background-color: #222222;
+    border: 1px solid #383838;
+    border-radius: var(--radius-md, 8px);
+}
+.rv-fixed-movie span { font-size: 0.82rem; color: var(--text-dim, #aaaaaa); }
+
+.rv-reject-box { width: 100%; }
+.js-moderate-form .rv-btn-row,
+.js-delete-review-form { margin-top: 0.2rem; }
+.js-moderate-form { display: flex; flex-direction: column; gap: 0.6rem; }
+.js-delete-review-form { display: inline-flex; }
+
+.rv-review-actions form { display: inline-flex; margin: 0; }
+
+/* Approved reviews list on Movie Details (templates/reviews/_approved_list.html) */
+.rf-review-list { display: flex; flex-direction: column; gap: 1rem; margin-top: 1rem; }
+.rf-review-item {
+    background-color: var(--bg-surface, #1a1a1a);
+    border: 1px solid #2a2a2a;
+    border-left: 4px solid #2ecc71;
+    border-radius: var(--radius-md, 8px);
+    padding: 1rem 1.2rem;
+}
+.rf-review-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.8rem; margin-bottom: 0.5rem; }
+.rf-review-date { font-size: 0.8rem; color: var(--text-dim, #aaaaaa); }
+.rf-review-comment { color: #d0d0d0; line-height: 1.6; white-space: pre-wrap; }
+.rf-review-head .stars { color: #4a4a4a; letter-spacing: 0.08em; white-space: nowrap; }
+.rf-review-head .stars__filled { color: var(--accent-primary, #e58d47); }

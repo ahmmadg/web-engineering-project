@@ -1,0 +1,111 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{% if is_edit %}{% if is_resubmit %}Revise &amp; Resubmit{% else %}Edit Review{% endif %}{% else %}Write a Review{% endif %} | CineReview{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/reviews.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/review-form.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="rv-container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{% url 'home' %}">Home</a>
+        <span class="separator">/</span>
+        <a href="{% url 'reviews:my_reviews' %}">My Reviews</a>
+        <span class="separator">/</span>
+        <span class="current">{% if is_resubmit %}Revise &amp; Resubmit{% elif is_edit %}Edit Review{% else %}Write a Review{% endif %}</span>
+    </nav>
+
+    <div class="rv-submit-layout">
+        <section class="rv-form-card" aria-labelledby="review-form-heading">
+            <h2 id="review-form-heading">{% if is_resubmit %}Revise &amp; Resubmit Your Review{% elif is_edit %}Edit Your Review{% else %}Your Critique{% endif %}</h2>
+
+            {% if is_resubmit %}
+            <div class="alert alert--danger" role="alert" style="margin-bottom: 1.5rem;">
+                <strong>Rejected by moderator</strong>
+                {{ review.rejection_message|default:"No message was left." }}
+            </div>
+            {% endif %}
+
+            {% if form.non_field_errors %}
+            <div class="alert alert--danger" role="alert" style="margin-bottom: 1.5rem;">
+                {% for error in form.non_field_errors %}<div>{{ error }}</div>{% endfor %}
+            </div>
+            {% endif %}
+
+            <form class="rv-form" method="post" id="review-form"
+                  action="{% if is_edit %}{% url 'reviews:edit_review' review.id %}{% elif movie %}{% url 'reviews:submit_review_for_movie' movie.pk %}{% else %}{% url 'reviews:submit_review' %}{% endif %}">
+                {% csrf_token %}
+
+                {% if movie %}
+                <div class="rv-field">
+                    <span class="rv-label">Movie</span>
+                    <div class="rv-fixed-movie">
+                        <strong>{{ movie.title }}</strong>
+                        <span>{{ movie.genre }} &bull; {{ movie.release_year }} &bull; Directed by {{ movie.director }}</span>
+                    </div>
+                </div>
+                {% else %}
+                <div class="rv-field">
+                    <label class="rv-label" for="review-movie">Movie <span class="rv-required">*</span></label>
+                    {{ form.movie }}
+                    {% for error in form.movie.errors %}<p class="rv-error" role="alert"{% if forloop.first %} id="id_movie_error"{% endif %}>{{ error }}</p>{% endfor %}
+                </div>
+                {% endif %}
+
+                <fieldset class="rv-field">
+                    <legend>Rating <span class="rv-required">*</span></legend>
+                    <div class="rv-star-input">
+                        {% for value, label, checked in form.rating_options %}
+                        <input type="radio" name="rating" id="star-{{ value }}" value="{{ value }}"{% if checked %} checked{% endif %}{% if forloop.first %} required{% endif %}>
+                        <label for="star-{{ value }}" title="{{ value }} – {{ label }}"><span aria-hidden="true">★</span><span class="sr-only">{{ value }} stars – {{ label }}</span></label>
+                        {% endfor %}
+                    </div>
+                    <div class="rv-star-scale"><span>Poor</span><span>Masterpiece</span></div>
+                    {% for error in form.rating.errors %}<p class="rv-error" role="alert">{{ error }}</p>{% endfor %}
+                </fieldset>
+
+                <div class="rv-field">
+                    <label class="rv-label" for="review-comment">Comment <span class="rv-required">*</span></label>
+                    {{ form.comment }}
+                    <span class="rv-hint"><span id="comment-counter" data-min="10" data-max="500">0 / 500</span> characters (10 to 500)</span>
+                    {% for error in form.comment.errors %}<p class="rv-error" role="alert"{% if forloop.first %} id="id_comment_error"{% endif %}>{{ error }}</p>{% endfor %}
+                </div>
+
+                <div class="rv-form-actions">
+                    <button type="submit" class="btn btn--primary">{% if is_resubmit %}Resubmit for Moderation{% elif is_edit %}Save Changes{% else %}Submit Review{% endif %}</button>
+                    <a href="{% url 'reviews:my_reviews' %}" class="btn btn--secondary">Cancel</a>
+                </div>
+            </form>
+        </section>
+
+        <aside class="rv-side-card" aria-labelledby="guidelines-heading">
+            <h2 id="guidelines-heading">Review Guidelines</h2>
+            <ul class="rv-guide-list">
+                <li><span class="rv-guide-icon" aria-hidden="true">1</span><span>Be specific — comment on the direction, acting, writing and score.</span></li>
+                <li><span class="rv-guide-icon" aria-hidden="true">2</span><span>Stay respectful. Critique the film, not other reviewers.</span></li>
+                <li><span class="rv-guide-icon" aria-hidden="true">3</span><span>Avoid spoilers so everyone can enjoy the movie.</span></li>
+                <li><span class="rv-guide-icon" aria-hidden="true">4</span><span>Reviews that are too short or vague may be rejected with a note.</span></li>
+            </ul>
+
+            <div class="alert alert--info">
+                <strong>What happens next?</strong>
+                Your review is saved as <em>Pending</em> until an administrator moderates it. Editing a review sends it back to Pending.
+            </div>
+
+            <h2 style="margin-top: 1.6rem;">Review Status</h2>
+            <div class="rv-status-legend">
+                <div><span class="badge badge--approved">Approved</span><span>Published on the movie page.</span></div>
+                <div><span class="badge badge--pending">Pending</span><span>Waiting for moderation.</span></div>
+                <div><span class="badge badge--rejected">Rejected</span><span>Needs changes — see the admin note.</span></div>
+            </div>
+        </aside>
+    </div>
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/review-form.js' %}" defer></script>
+{% endblock %}
