@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Manage Users — Super Admin — CineReview{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/reviews.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/admin.css' %}">
+{% endblock %}
+
+{% block content %}
+<main class="adm-container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+        <a href="{% url 'accounts:super_dashboard' %}">Super Admin Dashboard</a>
+        <span class="separator">/</span>
+        <span class="current">Manage Users</span>
+    </nav>
+
+    <section class="rv-page-header">
+        <div>
+            <h1>Manage Users</h1>
+            <p>View all registered accounts, filter by username or role, and remove accounts when needed. Deleting a user also removes all of their reviews.</p>
+        </div>
+        <span class="rv-header-tag">Super Admin Control</span>
+    </section>
+
+    <section class="adm-filter-card" aria-label="Filter Users">
+        <form method="get" action="{% url 'movies:manage_users' %}" class="adm-filter-row">
+            <div class="adm-field">
+                <label class="adm-label" for="filter-username">Username</label>
+                <input type="text" id="filter-username" name="username" value="{{ filters.username }}" class="adm-control" placeholder="Search by username...">
+            </div>
+
+            <div class="adm-field">
+                <label class="adm-label" for="filter-role">Role</label>
+                <select id="filter-role" name="role" class="adm-control">
+                    <option value="">All Roles</option>
+                    {% for value, label in role_choices %}
+                        <option value="{{ value }}" {% if filters.role == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="adm-filter-actions">
+                {% if has_filters %}
+                    <a href="{% url 'movies:manage_users' %}" class="btn btn--secondary btn--sm">Clear</a>
+                {% endif %}
+                <button type="submit" class="btn btn--primary btn--sm">Filter</button>
+            </div>
+        </form>
+    </section>
+
+    <div class="adm-toolbar">
+        <p id="users-result-count">Showing {{ total_count }} user{{ total_count|pluralize }}</p>
+    </div>
+
+    {% if users %}
+    <div class="table-wrapper" id="users-table-wrapper">
+        <table class="data-table">
+            <caption class="sr-only">Registered user accounts</caption>
+            <thead>
+                <tr>
+                    <th scope="col" style="width: 80px;">ID</th>
+                    <th scope="col">Username</th>
+                    <th scope="col">Email</th>
+                    <th scope="col" style="width: 150px;">Role</th>
+                    <th scope="col" style="width: 110px;">Reviews</th>
+                    <th scope="col" style="text-align: right; width: 190px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for target_user in users %}
+                    <tr id="user-row-{{ target_user.id }}">
+                        <td class="rv-cell-id">#{{ target_user.id }}</td>
+                        <td>{{ target_user.username }}</td>
+                        <td>{{ target_user.email }}</td>
+                        <td><span class="badge badge--neutral">{{ target_user.get_role_display }}</span></td>
+                        <td>{{ target_user.review_count }}</td>
+                        <td style="text-align: right;">
+                            {% if target_user.id == request.user.id or target_user.role == 'super_admin' %}
+                                <span class="text-muted">Protected</span>
+                            {% else %}
+                                <form method="post" action="{% url 'movies:delete_user' target_user.id %}" class="delete-user-form" data-username="{{ target_user.username }}" style="display: inline;">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn--danger btn--sm">Delete</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <section class="adm-empty-box" id="users-empty-state" aria-live="polite">
+        <p>No users match your filters.</p>
+        {% if has_filters %}
+            <a href="{% url 'movies:manage_users' %}" class="btn btn--secondary btn--sm" style="margin-top: 1rem;">Clear Filters</a>
+        {% endif %}
+    </section>
+    {% endif %}
+</main>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/dialog.js' %}"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    document.querySelectorAll('.delete-user-form').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var username = form.getAttribute('data-username') || 'this user';
+            if (window.CineDialog && typeof window.CineDialog.confirm === 'function') {
+                window.CineDialog.confirm({
+                    title: 'Delete User',
+                    message: 'Are you sure you want to delete "' + username + '"? All of their reviews will be cascade-deleted.',
+                    confirmText: 'Delete User',
+                    onConfirm: function () {
+                        form.submit();
+                    }
+                });
+            } else if (window.confirm('Delete "' + username + '" and all of their reviews?')) {
+                form.submit();
+            }
+        });
+    });
+});
+</script>
+{% endblock %}

@@ -1,0 +1,182 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ movie.title }} ({{ movie.release_year }}) — CineReview{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/pages/movies.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/reviews.css' %}">
+<link rel="stylesheet" href="{% static 'css/pages/review-form.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="detail-hero-backdrop">
+    <main class="movies-container" style="padding-bottom: 3rem;">
+        <nav class="breadcrumbs" aria-label="Breadcrumb">
+            <a href="{% url 'home' %}">Home</a>
+            <span class="separator">/</span>
+            {% if request.user.role == 'user' %}
+                <a href="{% url 'movies:movies_list' %}">Catalog</a>
+            {% else %}
+                <a href="{% url 'movies:manage_movies' %}">Manage Movies</a>
+            {% endif %}
+            <span class="separator">/</span>
+            <span class="current">{{ movie.title }}</span>
+        </nav>
+
+        <div class="detail-layout-grid">
+            <aside class="detail-poster-column">
+                <div class="detail-poster-card">
+                    <svg viewBox="0 0 300 450" width="100%" height="100%" role="img" aria-label="{{ movie.title }} Poster">
+                        <defs>
+                            <linearGradient id="detail-poster-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" stop-color="#1b263b"/>
+                                <stop offset="100%" stop-color="#0d1321"/>
+                            </linearGradient>
+                        </defs>
+                        <rect width="300" height="450" fill="url(#detail-poster-grad)"/>
+                        <circle cx="150" cy="195" r="76" fill="none" stroke="#e58d47" stroke-width="2" opacity="0.45"/>
+                        <circle cx="150" cy="195" r="48" fill="#e58d47" opacity="0.16"/>
+                        <text x="150" y="207" text-anchor="middle" fill="#e58d47" font-size="36" font-weight="800">{{ movie.monogram }}</text>
+                        <text x="150" y="340" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="600" opacity="0.85">{{ movie.genre }}</text>
+                    </svg>
+                </div>
+
+                <div class="specs-card">
+                    <h3>Movie Record Details</h3>
+                    <dl class="specs-list">
+                        <dt>Movie ID</dt>
+                        <dd>#{{ movie.id }}</dd>
+
+                        <dt>Title</dt>
+                        <dd>{{ movie.title }}</dd>
+
+                        <dt>Genre</dt>
+                        <dd>{{ movie.genre }}</dd>
+
+                        <dt>Release Year</dt>
+                        <dd>{{ movie.release_year }}</dd>
+
+                        <dt>Director</dt>
+                        <dd>{{ movie.director }}</dd>
+
+                        <dt>Added By</dt>
+                        <dd>{% if movie.created_by %}{{ movie.created_by.username }}{% else %}System{% endif %}</dd>
+                    </dl>
+                </div>
+            </aside>
+
+            <section class="detail-main-column">
+                <div class="detail-header-tags">
+                    <span class="movie-badge-id">ID #{{ movie.id }}</span>
+                    <span class="genre-tag">{{ movie.genre }}</span>
+                </div>
+
+                <h1 class="detail-title">{{ movie.title }}</h1>
+
+                <div class="detail-meta-strip">
+                    <div class="meta-item">Release Year: <strong>{{ movie.release_year }}</strong></div>
+                    <span class="meta-divider">&bull;</span>
+                    <div class="meta-item">Genre: <strong>{{ movie.genre }}</strong></div>
+                    <span class="meta-divider">&bull;</span>
+                    <div class="meta-item">Director: <strong>{{ movie.director }}</strong></div>
+                </div>
+
+                <div class="rating-showcase-box">
+                    <div class="rating-big-group">
+                        <div class="rating-big-number">
+                            {% if avg_rating %}
+                                {{ avg_rating }} <span>/ 5.0</span>
+                            {% else %}
+                                No ratings yet
+                            {% endif %}
+                        </div>
+                        <div class="rating-stars-breakdown">
+                            <div class="stars-row">{% if avg_rating %}★★★★★{% else %}☆☆☆☆☆{% endif %}</div>
+                            <div class="votes-count">Based on {{ review_count }} approved review{{ review_count|pluralize }}</div>
+                        </div>
+                    </div>
+
+                    {% if request.user.role == 'user' %}
+                        <a href="#review-form-mount" class="btn-write-review-hero">Write a Review</a>
+                    {% endif %}
+                </div>
+
+                <article class="detail-section">
+                    <h2 class="detail-section-title">Synopsis &amp; Description</h2>
+                    <p class="synopsis-text">{{ movie.description }}</p>
+                </article>
+
+                {% if request.user.role == 'user' %}
+                <section class="detail-section review-form-mount" id="review-form-mount" aria-label="Submit a Review">
+                    <h2 class="detail-section-title">Write a Review</h2>
+                    {% if existing_review %}
+                        <p class="synopsis-text">
+                            You already have a <strong>{{ existing_review.status }}</strong> review for this movie.
+                            <a href="{% url 'reviews:my_reviews' %}" style="color: var(--accent-primary, #e58d47); text-decoration: underline;">View My Reviews</a>
+                        </p>
+                    {% elif review_form %}
+                        <form method="post" action="{% url 'reviews:submit_review_for_movie' movie.id %}" class="rv-form">
+                            {% csrf_token %}
+                            <div class="search-input-group" style="margin-bottom: 1rem;">
+                                <label>Rating (1–5)</label>
+                                <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-top: 0.4rem;">
+                                    {% for value, label, checked in review_form.rating_options %}
+                                        <label style="display: flex; align-items: center; gap: 0.35rem; cursor: pointer;">
+                                            <input type="radio" name="rating" value="{{ value }}" {% if checked %}checked{% endif %} required>
+                                            <span>{{ value }} ★ ({{ label }})</span>
+                                        </label>
+                                    {% endfor %}
+                                </div>
+                                {% if review_form.rating.errors %}
+                                    <p class="form-error">{{ review_form.rating.errors.0 }}</p>
+                                {% endif %}
+                            </div>
+
+                            <div class="search-input-group" style="margin-bottom: 1rem;">
+                                <label for="review-comment">Comment</label>
+                                {{ review_form.comment }}
+                                {% if review_form.comment.errors %}
+                                    <p class="form-error">{{ review_form.comment.errors.0 }}</p>
+                                {% endif %}
+                            </div>
+
+                            <button type="submit" class="btn-search-submit">Submit Review</button>
+                        </form>
+                    {% endif %}
+                </section>
+                {% endif %}
+
+                <section class="detail-section" id="community-reviews">
+                    <div class="reviews-section-header">
+                        <div>
+                            <h2 class="detail-section-title" style="margin-bottom: 0.3rem;">Community Critiques ({{ review_count }})</h2>
+                            <p style="font-size: 0.9rem; color: #aaa;">Displaying approved community reviews</p>
+                        </div>
+                    </div>
+
+                    {% if approved_reviews %}
+                        <div class="reviews-list">
+                            {% for review in approved_reviews %}
+                                <article class="review-card">
+                                    <div class="review-card-header">
+                                        <strong>{{ review.user.username }}</strong>
+                                        <span class="review-rating-stars">★ {{ review.rating }} / 5</span>
+                                        <span class="review-date">{{ review.review_date|date:"M d, Y" }}</span>
+                                    </div>
+                                    <p class="review-body">{{ review.comment }}</p>
+                                </article>
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="catalog-empty-state">
+                            <h3>No approved reviews yet</h3>
+                            <p>Be the first member to review this movie once reviews are approved.</p>
+                        </div>
+                    {% endif %}
+                </section>
+            </section>
+        </div>
+    </main>
+</div>
+{% endblock %}

@@ -2,7 +2,7 @@
 
 from django.urls import path
 
-from . import views_admin
+from . import views_admin, views_user
 
 app_name = 'movies'
 
@@ -22,9 +22,10 @@ urlpatterns = [
     path('manage-admins/<int:user_id>/demote/', views_admin.demote_admin_view, name='demote_admin'),
     path('manage-admins/<int:user_id>/delete/', views_admin.delete_admin_view, name='delete_admin'),
 
-    # Member 2 (Mostafa): Add user catalog routes here when merging:
-    # path('', views_user.movies_list_view, name='movies_list'),
-    # path('api/search/', views_user.search_movies_api, name='search_movies_api'),
-    # path('<int:movie_id>/', views_user.movie_detail_view, name='movie_detail'),
-    # path('manage-users/', views_user.manage_users_view, name='manage_users'),
+    # Member 2 (Mostafa): User catalog, movie details & Super Admin Manage Users
+    path('', views_user.movies_list_view, name='movies_list'),
+    path('api/search/', views_user.search_movies_api, name='search_movies_api'),
+    path('<int:movie_id>/', views_user.movie_detail_view, name='movie_detail'),
+    path('manage-users/', views_user.manage_users_view, name='manage_users'),
+    path('manage-users/<int:user_id>/delete/', views_user.delete_user_view, name='delete_user'),
 ]
